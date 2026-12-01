@@ -15,35 +15,37 @@ Placeholders:
 # Introduction {-}
 
 Over the last three years the number of products based on artificial intelligence (AI) has grown
-very quickly. A single company typically offers several *tools* (OpenAI offers ChatGPT and Codex,
-Anthropic offers Claude and Claude Code), every tool can use several *models*, and the same model
-is often embedded in tools of completely different companies – GitHub Copilot, Cursor and
-Perplexity all let the user choose between models from OpenAI, Anthropic and Google. Each tool
-also has its own pricing tiers and integrations, and each model is described by its licence,
-modalities, context window and benchmark scores. This information is scattered over vendor
-pricing pages, model cards and leaderboards, which makes comparing tools laborious.
+very quickly. A single company typically offers several *tools*, every tool can use several
+*models*, and the same model is often embedded in tools of completely different companies –
+GitHub Copilot and Cursor both let the user choose between models from OpenAI, Anthropic and
+Google. Each tool also has its own pricing tiers, and each model has its own licence and context
+window. This information is scattered over vendor pricing pages and model cards, which makes
+comparing tools laborious.
 
-Such information is naturally a graph: tools, models, providers, licences and benchmarks are
+Such information is naturally a graph: tools, models, providers, licences and pricing plans are
 interlinked entities, and the interesting questions follow paths through them (for example
-"which free tools run on an openly licensed model that scores well on MMLU?"). Knowledge graphs
+"which free tools run on a model whose weights are openly available?"). Knowledge graphs
 represent exactly this kind of interlinked data and allow such questions to be answered with
 a single query (Hogan et al., 2021).
 
-**Goal.** The goal of this work is to design and build a knowledge graph of AI tools that can
-answer practical selection and market-analysis questions, and to practise the whole process of
-designing, populating, querying and validating RDF data.
+**Goal.** The goal of this work is to design and build a small but well-founded knowledge graph
+of AI tools that can answer practical selection and market-analysis questions, and to practise the
+whole process of designing, populating, querying and validating RDF data.
 
 **Method.** We followed the competency-question-driven approach to ontology engineering
 (Grüninger & Fox, 1995; Noy & McGuinness, 2001) in these steps:
 
-- definition of the use case and of ten competency questions (Chapter 1),
+- definition of the use case and of five competency questions (Chapter 1),
 - identification of concepts, design of the ontology in OWL 2 and research of reusable
   vocabularies in Linked Open Vocabularies (Chapter 2),
 - creation of the knowledge graph data in Turtle (Chapter 3),
-- translation of the competency questions and five additional analytical questions into SPARQL
-  and interpretation of the results (Chapter 4),
+- translation of the competency questions into SPARQL and interpretation of the results
+  (Chapter 4),
 - definition of SHACL shapes and validation of the data, including intentionally invalid data
   (Chapter 5).
+
+The scope was deliberately kept at the lower bound of the assignment – every class, property,
+query and shape is there because a competency question or a data-quality rule needs it.
 
 All steps are automated by a build script that parses all files, checks the documentation of the
 ontology, runs an OWL 2 RL reasoner, executes the queries and the validation, and inserts the
@@ -57,12 +59,10 @@ artefacts are published in a public Git repository (Appendix A).
 The knowledge graph serves as a **catalogue and decision-support tool for selecting AI tools**.
 Its typical users are:
 
-- **IT and procurement departments** comparing tools by price, integrations and licensing (for
-  example "we need a coding assistant for VS Code and JetBrains for less than 25 USD per user"),
-- **software developers** choosing a coding assistant or an open-weights model to run locally,
-- **analysts and journalists** observing the market – which providers depend on whose models,
-  how quickly model generations follow each other and how open-weights models compare with
-  closed ones.
+- **IT and procurement departments** comparing tools by price and by the models they use,
+- **software developers** looking for a tool they can use for free with an open-weights model,
+- **analysts and journalists** observing the market – which providers depend on whose models and
+  how quickly model generations follow each other.
 
 The knowledge graph is a manually curated snapshot of the market as of 30 September 2025; the
 reasons for this cut-off date are discussed in Section 3.2.
@@ -70,64 +70,53 @@ reasons for this cut-off date are discussed in Section 3.2.
 ## Competency questions
 
 The knowledge graph must be able to answer the competency questions (CQ) listed in
-{{REF:tab:cq}}. Questions CQ3, CQ5, CQ6 and CQ8 have an analytical character (aggregation,
-comparison). Five further queries (Q11–Q15) exercise more advanced SPARQL features and are
-described in Chapter 4.
+{{REF:tab:cq}}. Three of them have an analytical character and need non-trivial SPARQL: CQ2
+aggregates prices (`COUNT`, `AVG`, `MIN`, `MAX`, `GROUP BY`), CQ3 compares models within each
+provider (`MAX` in a sub-query, `GROUP_CONCAT`) and CQ5 follows a transitive relation and computes
+date differences with string operations (`STR`, `REPLACE`). CQ4 additionally combines `COUNT`,
+`GROUP_CONCAT` and a `FILTER` comparing two resources.
 
 {{TABLE:tab:cq|Competency questions}}
 
 | ID | Competency question |
 |---|---|
-| CQ1 | Which AI tools support code generation and can be used inside Visual Studio Code, and who provides them? |
-| CQ2 | Which AI models accept images as input and produce text, who develops them and in how many tools are they used? |
-| CQ3 | What is the average, minimum and maximum monthly price of paid plans per provider? |
-| CQ4 | Which openly licensed (open-weights) models perform best on MMLU, and how large are they? |
-| CQ5 | How many AI tools support each task, and which ones? |
-| CQ6 | Which AI tools are powered by models of a different provider than the one offering the tool? |
-| CQ7 | What is the complete lineage (all predecessors) of a given model and how far apart were the releases? |
-| CQ8 | Which language model has the largest context window for each provider? |
-| CQ9 | Which providers offer both text generation and image generation, and with which in-house image models? |
-| CQ10 | Which AI tools can be used for free and run on at least one openly licensed model? |
+| CQ1 | Which AI tools can be used for free and run on at least one model with open weights? |
+| CQ2 | What is the average, minimum and maximum monthly price of paid plans per provider? |
+| CQ3 | Which model has the largest context window for each provider? |
+| CQ4 | Which AI tools are powered by models of a different provider than the one offering the tool? |
+| CQ5 | What is the complete lineage (all predecessors) of a given model and how far apart were the releases? |
 
 # Ontology design
 
 ## Core concepts
 
-From the competency questions we identified the core concepts of the domain. The central design
-decision is the separation of an **AI tool** (a product a user interacts with, such as ChatGPT)
-from an **AI model** (a trained model, such as GPT-5). Without this distinction questions CQ2,
-CQ6, CQ7 or CQ10 could not be expressed. Two concepts were added to the eight initially proposed
-ones:
+From the competency questions we identified five core concepts, each of which is needed by at
+least one question:
 
-- **BenchmarkResult** – a score is a property of the *pair* (model, benchmark), not of the model
-  or the benchmark alone. It is therefore modelled as an n-ary relation, i.e. a separate node
-  linking the model, the benchmark and the score, following the W3C pattern for n-ary relations
-  (Noy & Rector, 2006) and the class `mls:ModelEvaluation` of the W3C ML Schema (Publio et al., 2018).
-- **PricingPlan** – needed for price comparisons (CQ3, CQ10). A plan is a separate entity because
-  one plan can cover several tools; for example the *Claude Pro* subscription covers both Claude
-  and Claude Code, and *ChatGPT Plus* covers ChatGPT and Codex.
+- **AITool** and **AIModel** – the central design decision is the separation of a *tool* (a
+  product a user interacts with, such as ChatGPT) from a *model* (a trained model, such as GPT-5).
+  Without this distinction questions CQ1, CQ4 and CQ5 could not be expressed, because one model
+  is used in tools of several companies.
+- **Provider** – the organisation behind a tool or a model (CQ2, CQ3, CQ4). The same class is used
+  for both roles, because many providers (OpenAI, Google) both develop models and offer tools.
+- **PricingPlan** – a separate entity rather than a price attribute of a tool, because a tool has
+  several plans, each with its own price and currency (CQ1, CQ2).
+- **License** – a separate entity rather than a flag on a model, because many models share the
+  same licence; whether the weights are open is stated once per licence (CQ1).
 
 The ontology namespace is `https://otavlna.github.io/4iz444-ai-tools-kg/ontology#` (prefix `ait:`);
-instance data use `https://otavlna.github.io/4iz444-ai-tools-kg/data/` (prefix `aid:`). The 13
-classes are listed in {{REF:tab:classes}}, the 15 object properties in {{REF:tab:objprops}} and
-the 10 datatype properties in {{REF:tab:dataprops}}.
+instance data use `https://otavlna.github.io/4iz444-ai-tools-kg/data/` (prefix `aid:`). The five
+classes are listed in {{REF:tab:classes}}, the six object properties in {{REF:tab:objprops}} and
+the five datatype properties in {{REF:tab:dataprops}}.
 
 {{TABLE:tab:classes|Classes of the ontology}}
 
 | Class | Superclass | Description |
 |---|---|---|
-| `ait:AITool` | `schema:SoftwareApplication` | End-user AI product (ChatGPT, Claude Code, Midjourney, …). |
+| `ait:AITool` | `schema:SoftwareApplication` | End-user AI product (ChatGPT, GitHub Copilot, Ollama, …). |
 | `ait:AIModel` | `mls:Model` | A specific trained model release (GPT-5, Claude Sonnet 4.5, …). |
-| `ait:LanguageModel` | `ait:AIModel` | Model whose primary output is text or code. |
-| `ait:ImageGenerationModel` | `ait:AIModel` | Model whose primary output is images. |
 | `ait:Provider` | `schema:Organization` | Organisation developing models and/or offering tools. |
-| `ait:Task` | – (close match `mls:Task`) | Kind of work: code generation, summarisation, … |
-| `ait:Modality` | – | Data type consumed or produced: text, image, audio, video. |
 | `ait:License` | `dcterms:LicenseDocument` | Licence under which a model is available. |
-| `ait:OpenLicense` | `ait:License` | Licence allowing download and use of the weights. |
-| `ait:Integration` | – | Platform or interface of a tool (VS Code, Slack, REST API, …). |
-| `ait:Benchmark` | `schema:Dataset` | Standardised evaluation (MMLU, SWE-bench Verified, …). |
-| `ait:BenchmarkResult` | `mls:ModelEvaluation` | Score of one model on one benchmark (n-ary relation). |
 | `ait:PricingPlan` | `schema:Offer` | Subscription tier with a monthly price. |
 
 {{TABLE:tab:objprops|Object properties of the ontology}}
@@ -136,61 +125,44 @@ the 10 datatype properties in {{REF:tab:dataprops}}.
 |---|---|---|---|
 | `ait:providedBy` | AITool → Provider | functional; ⊑ `schema:provider` | Organisation that offers the tool. |
 | `ait:poweredBy` | AITool → AIModel | | Model used by the tool. |
-| `ait:developedBy` | AIModel → Provider | inverse of `develops`; ⊑ `schema:creator` | Organisation that trained the model. |
-| `ait:develops` | Provider → AIModel | inverse of `developedBy` | Models released by the provider. |
-| `ait:supportsTask` | AITool → Task | | Task the tool can be used for. |
-| `ait:inputModality` | AIModel → Modality | | Accepted input modality. |
-| `ait:outputModality` | AIModel → Modality | | Produced output modality. |
-| `ait:hasLicense` | AIModel → License | ⊑ `dcterms:license` | Licence of the model. |
-| `ait:integratesWith` | AITool → Integration | | Platform in which the tool is available. |
+| `ait:developedBy` | AIModel → Provider | functional; ⊑ `schema:creator` | Organisation that trained the model. |
+| `ait:hasLicense` | AIModel → License | functional; ⊑ `dcterms:license` | Licence of the model. |
 | `ait:hasPricingPlan` | AITool → PricingPlan | | Plan under which the tool is offered. |
-| `ait:evaluatedModel` | BenchmarkResult → AIModel | functional | Model the result belongs to. |
-| `ait:onBenchmark` | BenchmarkResult → Benchmark | functional | Benchmark of the result. |
-| `ait:measuresTask` | Benchmark → Task | | Task the benchmark measures. |
 | `ait:derivedFrom` | AIModel → AIModel | transitive | Successor or derivative of an earlier model. |
-| `ait:competesWith` | AITool → AITool | symmetric, irreflexive | Direct market competitors. |
 
 {{TABLE:tab:dataprops|Datatype properties of the ontology}}
 
 | Property | Domain → Range | Characteristics | Description |
 |---|---|---|---|
-| `ait:releaseDate` | AITool ⊔ AIModel → `xsd:date` | functional; ⊑ `dcterms:issued` | First public availability. |
-| `ait:contextWindow` | LanguageModel → `xsd:integer` | functional | Maximum tokens per request. |
-| `ait:parameterCount` | AIModel → `xsd:decimal` | functional | Parameters in billions (if published). |
-| `ait:score` | BenchmarkResult → `xsd:decimal` | functional | Score in percent (0–100). |
-| `ait:metric` | Benchmark → `xsd:string` | functional | Metric of the benchmark (accuracy, pass@1, …). |
+| `ait:releaseDate` | AIModel → `xsd:date` | functional; ⊑ `dcterms:issued` | First public availability. |
+| `ait:contextWindow` | AIModel → `xsd:integer` | functional | Maximum tokens per request. |
+| `ait:openWeights` | License → `xsd:boolean` | functional | Whether the licence allows downloading the weights. |
 | `ait:monthlyPrice` | PricingPlan → `xsd:decimal` | functional | Price per user per month; 0 means free. |
 | `ait:currency` | PricingPlan → `xsd:string` | functional | ISO 4217 currency code. |
-| `ait:foundedYear` | Provider → `xsd:gYear` | functional | Year the provider was founded. |
-| `ait:headquartersCountry` | Provider → `xsd:string` | | Country of the headquarters. |
-| `ait:spdxId` | License → `xsd:string` | functional | SPDX licence identifier. |
 
-Names of all entities are given by `rdfs:label`, homepages by the reused `foaf:homepage`. Every
-class and property of the ontology has an `rdfs:label` and an `rdfs:comment`; this is checked
-automatically by the build script.
+Names of all entities are given by `rdfs:label`. Every class and property of the ontology has an
+`rdfs:label` and an `rdfs:comment`; this is checked automatically by the build script.
 
 ## Axioms and constraints
 
-Besides domain and range restrictions for all 25 properties, the ontology (W3C OWL Working Group,
+Besides domain and range restrictions for all 11 properties, the ontology (W3C OWL Working Group,
 2012) contains the following axioms:
 
-- **class hierarchy** – `LanguageModel ⊑ AIModel`, `ImageGenerationModel ⊑ AIModel`,
-  `OpenLicense ⊑ License`, and alignment of the main classes to external superclasses
-  (schema.org, ML Schema, Dublin Core),
-- **disjointness** – `owl:AllDisjointClasses` over the ten top-level classes (a tool cannot be a
-  model, a provider cannot be a task, …) and `LanguageModel owl:disjointWith ImageGenerationModel`,
-- **property characteristics** – functional properties (`providedBy`, `evaluatedModel`,
-  `onBenchmark`, `releaseDate`, `score`, `monthlyPrice` and others), an inverse pair
-  (`developedBy` / `develops`), a transitive property (`derivedFrom`, the lineage of a model)
-  and a symmetric and irreflexive property (`competesWith`),
-- **union domain** – `releaseDate` is applicable to both tools and models
-  (`rdfs:domain [ owl:unionOf (ait:AITool ait:AIModel) ]`),
-- **sub-properties** of reused vocabularies (`hasLicense ⊑ dcterms:license`,
-  `releaseDate ⊑ dcterms:issued`, `providedBy ⊑ schema:provider`, `developedBy ⊑ schema:creator`).
+- **class hierarchy** – alignment of all five classes to external superclasses (schema.org,
+  ML Schema, Dublin Core),
+- **disjointness** – `owl:AllDisjointClasses` over the five classes (a tool cannot be a model, a
+  provider cannot be a licence, …),
+- **functional properties** – a tool has one provider, a model has one developer, one licence,
+  one release date and one context window, a plan has one price and one currency, and a licence
+  either is or is not open,
+- **transitive property** – `derivedFrom`, so that the whole lineage of a model follows from the
+  direct predecessors stated in the data,
+- **sub-properties** of reused vocabularies (`providedBy ⊑ schema:provider`,
+  `developedBy ⊑ schema:creator`, `hasLicense ⊑ dcterms:license`, `releaseDate ⊑ dcterms:issued`).
 
-The property `derivedFrom` is only transitive, not irreflexive: OWL 2 DL does not allow
-irreflexivity on transitive (non-simple) properties. The rule "a model cannot be derived from a
-newer model" is therefore enforced by SHACL (shape S10 in Chapter 5).
+The property `derivedFrom` is not declared irreflexive, because OWL 2 DL does not allow
+irreflexivity on transitive properties. The rule "a model cannot be derived from a newer model"
+is therefore enforced by SHACL (shape S2 in Chapter 5).
 
 The ontology is valid Turtle (Beckett et al., 2014); all reused external terms are explicitly
 declared so that it can be loaded into Protégé as OWL 2. It is free of logical inconsistencies:
@@ -200,10 +172,10 @@ declared so that it can be loaded into Protégé as OWL 2. It is free of logical
 
 The conceptual model of the ontology is shown in {{REF:fig:model}}. The diagram is generated
 automatically from the Turtle file, so it always corresponds to the actual ontology. The two
-central classes are `AITool` and `AIModel`, connected by `poweredBy`; `BenchmarkResult` and
-`PricingPlan` are the auxiliary nodes that carry numeric values for the analytical queries.
+central classes are `AITool` and `AIModel`, connected by `poweredBy`; both are linked to
+`Provider`, which makes it possible to compare who offers a tool with who developed its models.
 
-{{FIGURE:fig:model|figures/ontology.png|Conceptual model of the AI Tools Catalogue ontology|Note: Own work. Blue boxes are top-level classes, yellow boxes are subclasses (dashed arrows = rdfs:subClassOf). Solid arrows are object properties from domain to range; datatype properties are listed inside the classes. F = functional, T = transitive, S = symmetric, I = irreflexive.}}
+{{FIGURE:fig:model|figures/ontology.png|Conceptual model of the AI Tools Catalogue ontology|Note: Own work. Boxes are classes with their datatype properties; arrows are object properties from domain to range. F = functional, T = transitive.}}
 
 ## Reuse of existing ontologies
 
@@ -215,13 +187,9 @@ summarised in {{REF:tab:reuse}}.
 
 | Vocabulary | Relevant terms | Fit for our domain |
 |---|---|---|
-| schema.org | `SoftwareApplication`, `Organization`, `Offer`, `price`, `priceCurrency`, `provider`, `creator`, `Dataset`, `isBasedOn`, `sameAs` | Very good for products, organisations and offers; no notion of AI models, modalities or benchmarks. |
-| W3C ML Schema (`mls:`) | `Model`, `ModelEvaluation`, `EvaluationMeasure`, `Task`, `Implementation` | Designed for machine-learning experiments; models and evaluations map well. Its `Task` means an ML task (classification, regression), which is only close to our user-facing task. |
-| Dublin Core Terms | `license`, `LicenseDocument`, `issued`, `created`, `creator`, `title` | Standard metadata (DCMI Usage Board, 2020); ideal for licences and dates. |
-| FOAF | `Organization`, `homepage` | Widely used (Brickley & Miller, 2014); `homepage` directly reusable. |
-| SKOS | `Concept`, `ConceptScheme`, `broader`, `exactMatch`, `closeMatch` | Suitable for controlled lists (tasks, modalities) and alignments (Miles & Bechhofer, 2009). |
-| SPDX License List | licence identifiers | Standard identifiers of licences such as Apache-2.0 or MIT (SPDX Workgroup, n.d.). |
-| Wikidata | entities of providers (OpenAI Q21708200, Google Q95, Meta Q380, GitHub Q364) | Links of instances to the Linked Open Data cloud. |
+| schema.org | `SoftwareApplication`, `Organization`, `Offer`, `price`, `priceCurrency`, `provider`, `creator` | Very good for products, organisations and offers; no notion of AI models. |
+| W3C ML Schema (`mls:`) | `Model`, `ModelEvaluation`, `Task`, `Implementation` | Designed for machine-learning experiments (Publio et al., 2018); its `Model` corresponds to our model. |
+| Dublin Core Terms | `license`, `LicenseDocument`, `issued`, `creator`, `title` | Standard metadata (DCMI Usage Board, 2020); ideal for licences and dates. |
 
 **Decision.** We define our **own core classes and properties** in the `ait:` namespace and
 **align** them with the external vocabularies instead of using the external terms directly,
@@ -232,18 +200,17 @@ for three reasons:
   `schema:provider` or `mls:Model` would change the meaning of terms we do not own and would
   conflict with their intentionally loose definitions (schema.org uses `domainIncludes` and
   `rangeIncludes` instead of strict domains and ranges).
-- *Missing concepts.* No vocabulary covers the distinction between a tool and a model,
-  modalities, context windows or pricing plans shared by several products.
+- *Missing concepts.* No vocabulary covers the distinction between a tool and a model, the
+  lineage of models, context windows or the openness of model weights.
 - *Interoperability is preserved* through `rdfs:subClassOf` (for example
-  `ait:AITool ⊑ schema:SoftwareApplication`, `ait:BenchmarkResult ⊑ mls:ModelEvaluation`),
-  `rdfs:subPropertyOf` (`ait:hasLicense ⊑ dcterms:license`, `ait:releaseDate ⊑ dcterms:issued`)
-  and `skos:closeMatch` (`ait:Task` and `mls:Task`). An application that understands schema.org
-  or Dublin Core can therefore still interpret our data after RDFS reasoning.
+  `ait:AITool ⊑ schema:SoftwareApplication`, `ait:AIModel ⊑ mls:Model`) and
+  `rdfs:subPropertyOf` (`ait:hasLicense ⊑ dcterms:license`, `ait:releaseDate ⊑ dcterms:issued`).
+  An application that understands schema.org or Dublin Core can therefore still interpret our
+  data after RDFS reasoning.
 
 Some terms are **reused directly** because their semantics fits exactly and no additional
-constraints are needed: `rdfs:label` (names), `foaf:homepage` (homepages), `schema:sameAs` (links
-of providers to Wikidata), `schema:isBasedOn` (output of the CONSTRUCT query Q15), Dublin Core and
-VANN for the ontology metadata, and SPDX identifiers as values of `ait:spdxId`.
+constraints are needed: `rdfs:label` for names, and Dublin Core and VANN for the ontology
+metadata.
 
 # Knowledge graph data
 
@@ -251,14 +218,12 @@ VANN for the ontology metadata, and SPDX identifiers as values of `ait:spdxId`.
 
 The knowledge graph (file `data/ai-tools-data.ttl`) was created manually with the help of a large
 language model, based on publicly available information (vendor pricing pages, model cards and
-release announcements), and then reviewed by the authors. It covers 15 tools from 12 providers
-and 27 models. Besides the tools named in the original topic (ChatGPT, Claude, Gemini, Midjourney,
-GitHub Copilot) it includes coding agents (Claude Code, OpenAI Codex, Cursor, Gemini Code Assist),
-an AI search engine (Perplexity), chat applications of open-weights providers (Meta AI, Le Chat,
-DeepSeek Chat, Qwen Chat) and a tool for running models locally (Ollama). Prices are list prices
-with monthly billing. Benchmark scores are mostly reported by the vendors themselves and were
-measured under different settings (number of shots, use of tools, reasoning mode), so they are
-indicative and serve to demonstrate analytical queries, not as an authoritative leaderboard.
+release announcements), and then reviewed by the authors. It covers 8 tools, 11 models and
+8 providers. The selection is small but chosen so that every competency question has a meaningful
+answer: it contains the three largest chat assistants (ChatGPT, Claude, Gemini), two coding tools
+built on third-party models (GitHub Copilot, Cursor), chat applications of two providers that
+publish open weights (Le Chat, DeepSeek Chat) and a tool for running models locally (Ollama).
+Prices are list prices with monthly billing.
 
 ## Time scope of the snapshot
 
@@ -266,40 +231,36 @@ The data describe the state of the market as of **30 September 2025**; the newes
 graph is Claude Sonnet 4.5, released on 29 September 2025. Models and price changes released
 after this date (late 2025 and 2026) are deliberately not included, for the following reasons:
 
-- *Internal consistency.* Prices, model line-ups and benchmark results change every few weeks.
-  A graph that mixes facts valid at different dates would produce misleading comparisons (for
-  example a 2026 model compared with 2025 prices of its competitors). All facts in the graph
-  therefore refer to a single cut-off date.
+- *Internal consistency.* Prices and model line-ups change every few weeks. A graph that mixes
+  facts valid at different dates would produce misleading comparisons (for example a 2026 model
+  compared with 2025 prices of its competitors). All facts in the graph therefore refer to a single
+  cut-off date.
 - *Verifiability.* The data were generated with the help of a language model whose reliable
   knowledge ends around this period, and were reviewed against public sources. Extending the
   graph to later releases without the same verification would risk invented values, which is
   worse than an explicitly dated snapshot.
-- *Comparable benchmarks.* For newer models vendors increasingly report results on newer
-  benchmarks, so their scores on the five benchmarks used here are often not available.
 - *Purpose of the work.* The goal is to practise modelling, querying and validation; the
   structure of the graph does not depend on the snapshot.
 
-Updating the graph is straightforward: a new model is described by about ten triples
-(see the example in {{REF:lst:example}}), the SHACL shapes check that the new data are complete
-and well-formed, and query Q14 lists models that are used by tools but still lack benchmark
-results.
+Updating the graph is straightforward: a new model is described by about six triples (see the
+example in {{REF:lst:example}}), and the SHACL shapes check that the new data are complete and
+well-formed.
 
 ## Statistics
 
 The size of the ontology and of the knowledge graph is summarised in {{REF:tab:stats}} and the
-number of instances per class in {{REF:tab:instances}}. All classes and all properties except
-`ait:develops` are used in the data; `ait:develops` is the inverse of `ait:developedBy` and its
-values are inferred by the reasoner.
+number of instances per class in {{REF:tab:instances}}. All classes and all properties are used
+in the data.
 
 {{TABLE:tab:stats|Size of the ontology and of the knowledge graph}}
 
 {{STATS_SUMMARY}}
 
-{{TABLE:tab:instances|Number of instances per class (including instances of subclasses)}}
+{{TABLE:tab:instances|Number of instances per class}}
 
 {{STATS_CLASSES}}
 
-{{REF:lst:example}} shows an example of the data – a tool, a model and a benchmark result.
+{{REF:lst:example}} shows an example of the data – a tool, one of its models and a pricing plan.
 
 {{LISTING:lst:example|Example triples of the knowledge graph (Turtle)}}
 
@@ -307,39 +268,32 @@ values are inferred by the reasoner.
 aid:GitHubCopilot a ait:AITool ;
     rdfs:label "GitHub Copilot" ;
     ait:providedBy aid:GitHub ;
-    ait:releaseDate "2022-06-21"^^xsd:date ;
-    ait:poweredBy aid:GPT41 , aid:GPT5 , aid:ClaudeSonnet45 , aid:Gemini25Pro ;
-    ait:supportsTask aid:CodeGeneration , aid:CodeCompletion , aid:CodeReview ;
-    ait:integratesWith aid:VSCode , aid:JetBrains , aid:GitHubPlatform , aid:CLI ;
-    ait:hasPricingPlan aid:CopilotFree , aid:CopilotPro , aid:CopilotProPlus , aid:CopilotBusiness ;
-    ait:competesWith aid:Cursor .
+    ait:poweredBy aid:GPT5 , aid:ClaudeSonnet45 , aid:Gemini25Pro ;
+    ait:hasPricingPlan aid:CopilotFree , aid:CopilotPro , aid:CopilotProPlus .
 
-aid:ClaudeSonnet45 a ait:LanguageModel ;
+aid:ClaudeSonnet45 a ait:AIModel ;
     rdfs:label "Claude Sonnet 4.5" ;
     ait:developedBy aid:Anthropic ;
     ait:releaseDate "2025-09-29"^^xsd:date ;
     ait:contextWindow 200000 ;
-    ait:inputModality aid:Text , aid:Image ;
-    ait:outputModality aid:Text ;
     ait:hasLicense aid:Proprietary ;
     ait:derivedFrom aid:ClaudeSonnet4 .
 
-aid:R_SWE_ClaudeSonnet45 a ait:BenchmarkResult ;
-    ait:evaluatedModel aid:ClaudeSonnet45 ;
-    ait:onBenchmark aid:SWEbenchVerified ;
-    ait:score 77.2 .
+aid:CopilotPro a ait:PricingPlan ;
+    rdfs:label "GitHub Copilot Pro" ;
+    ait:monthlyPrice 10.00 ;
+    ait:currency "USD" .
 ```
 
-A second file, `data/ai-tools-data-invalid.ttl`, contains eleven intentionally broken resources
-used to test the SHACL shapes (Section 5.11).
+A second file, `data/ai-tools-data-invalid.ttl`, contains four intentionally broken resources
+used to test the SHACL shapes (Section 5.4).
 
 # SPARQL queries
 
 All queries (Harris & Seaborne, 2013) are stored in the directory `queries/` and were executed
-with RDFLib over the union of the ontology and the data; the ontology is needed for
-`rdfs:subClassOf*` paths. The results are inserted into this chapter automatically by the build
-script. The prefixes in {{REF:lst:prefixes}} are declared in every query file and are omitted from
-the listings for brevity.
+with RDFLib over the union of the ontology and the data. The results are inserted into this
+chapter automatically by the build script. The prefixes in {{REF:lst:prefixes}} are declared in
+every query file and are omitted from the listings for brevity.
 
 {{LISTING:lst:prefixes|Prefixes used in all queries}}
 
@@ -350,322 +304,119 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
 ```
 
-## CQ1: Coding tools available in Visual Studio Code
+## CQ1: Free tools running on open-weights models
 
-The query ({{REF:lst:cq01}}) is a simple conjunctive query combining a task, an integration and a
-property path (`ait:providedBy/rdfs:label`) to the name of the provider.
+The query ({{REF:lst:cq01}}) joins tools, pricing plans with a price of 0 and models whose licence
+has `ait:openWeights true`; the property path `ait:hasLicense/ait:openWeights` reaches the flag
+in one step. The inner sub-query removes duplicates and sorts the models, so that `GROUP_CONCAT`
+lists them alphabetically.
 
 {{QUERY:cq01}}
 
 {{RESULT:cq01}}
 
-Four tools satisfy both conditions ({{REF:tab:cq01}}). Cursor is not listed because it is a
-stand-alone editor (a desktop application) rather than a VS Code extension; chat assistants such
-as ChatGPT generate code but do not integrate into the IDE.
+Three tools can be used free of charge with an open-weights model ({{REF:tab:cq01}}). Ollama
+stands out because it runs open models from three different providers locally on the user's
+hardware – including gpt-oss-120b, which shows that even OpenAI publishes open weights. DeepSeek
+Chat runs only on MIT-licensed models, while Le Chat combines the open Mistral Small 3.1 with the
+proprietary Mistral Medium 3.
 
-## CQ2: Models with image input and text output
+## CQ2: Average price of paid plans per provider
 
-The class is matched with `a/rdfs:subClassOf* ait:AIModel`, so the query ({{REF:lst:cq02}}) works
-for instances of any subclass. `OPTIONAL` together with `COUNT(DISTINCT)` adds the number of tools
-using the model; it is 0 for models that are in the graph only as predecessors of newer models.
+The query ({{REF:lst:cq02}}) selects paid plans (price above 0) with their provider in a
+sub-query; the outer query aggregates them with `COUNT`, `AVG`, `MIN` and `MAX` and rounds the
+average to two decimal places.
 
 {{QUERY:cq02}}
 
 {{RESULT:cq02}}
 
-Multimodal input has become the norm: 16 of the 22 language models accept images
-({{REF:tab:cq02}}). The most widely used ones are the flagships of the three large labs
-(Claude Sonnet 4.5, GPT-5, Gemini 2.5 Pro), each used in five tools – their own and those of third
-parties.
+The averages in {{REF:tab:cq02}} are dominated by premium tiers: Google, OpenAI and Anysphere
+(Cursor) each have a tier for 200–250 USD, whereas the entry-level paid tier costs almost
+universally 20 USD. GitHub has the lowest prices (10 and 39 USD). Le Chat is priced in EUR, which
+is why the currency is part of the grouping – averaging prices in different currencies would be
+meaningless.
 
-## CQ3: Average price of paid plans per provider
+## CQ3: Largest context window per provider
 
-Because one plan can be linked to several tools of the same provider, the inner sub-query
-({{REF:lst:cq03}}) first selects `DISTINCT` (provider, plan) pairs; the outer query aggregates them
-with `COUNT`, `AVG`, `MIN` and `MAX` and rounds the average to two decimal places.
+A sub-query computes the maximum context window per provider ({{REF:lst:cq03}}); it is joined
+back to the models to find which model or models reach it, and ties are aggregated with
+`GROUP_CONCAT`.
 
 {{QUERY:cq03}}
 
 {{RESULT:cq03}}
 
-The averages in {{REF:tab:cq03}} are dominated by premium tiers: Perplexity, Google, Anysphere
-(Cursor) and OpenAI each have a tier for 200–250 USD, whereas the entry-level paid tier costs
-almost universally 20 USD. GitHub has the lowest average price of paid plans (22.67 USD) and
-shares the cheapest entry tier (10 USD) with Midjourney. Le Chat is priced in EUR, which is why the
-currency is part of the grouping – averaging prices in different currencies would be meaningless.
+Gemini 2.5 Pro offers by far the largest context window, about one million tokens
+({{REF:tab:cq03}}), followed by GPT-5 with 400,000 tokens. All Anthropic models in the graph share
+the same 200,000-token window, so four models tie for the maximum; Anthropic did not increase the
+standard window across four model generations.
 
-## CQ4: Best open-weights models on MMLU
+## CQ4: Tools built on models of other providers
 
-The licence is matched by its class (`a ait:OpenLicense`) and the score is obtained through the
-n-ary `BenchmarkResult` node ({{REF:lst:cq04}}).
+The key condition of the query ({{REF:lst:cq04}}) is `FILTER (?tp != ?mp)`: the provider of the
+tool differs from the developer of the model. The external models are counted with
+`COUNT(DISTINCT)` and their developers listed with `GROUP_CONCAT`.
 
 {{QUERY:cq04}}
 
 {{RESULT:cq04}}
 
-Openly licensed models reach the level of closed models on MMLU ({{REF:tab:cq04}}; for comparison,
-GPT-4.1 scores 90.2 and GPT-4o 88.7). Model size helps but is not decisive: the 117-billion-
-parameter gpt-oss-120b scores almost as well as the 671-billion-parameter DeepSeek-R1, and the
-small Mistral Small 3.1 (24B) and Gemma 3 (27B) are only about 10 points behind models more than
-fifteen times larger.
+Three tools have no in-house models at all ({{REF:tab:cq04}}). GitHub Copilot and Cursor depend on
+exactly the same three labs (OpenAI, Anthropic, Google), which illustrates how concentrated the
+model layer of the market is – the two tools compete on the product, not on the model. Ollama
+also depends on three providers, but all of them publish open weights.
 
-## CQ5: Number of tools per task
+## CQ5: Model lineage
 
-The query ({{REF:lst:cq05}}) groups the tools by task with `COUNT` and `GROUP_CONCAT`; the
-sub-query with `ORDER BY` makes the concatenated lists alphabetical and the results reproducible.
+The transitive relation `ait:derivedFrom` is followed with the property path `ait:derivedFrom+`
+({{REF:lst:cq05}}). The difference of two `xsd:date` values is an `xsd:duration` (for example
+`P130D`), from which the number of days is extracted with the string functions `STR` and `REPLACE`
+and cast to an integer.
 
 {{QUERY:cq05}}
 
 {{RESULT:cq05}}
 
-Code generation is the most common capability – 12 of the 15 tools support it ({{REF:tab:cq05}}),
-because practically every general-purpose assistant can write code. Only specialised coding tools
-offer code review and inline code completion. The task *Knowledge and reasoning* does not appear,
-because it is used only to classify benchmarks, not tools.
-
-## CQ6: Tools built on models of other providers
-
-The key condition of the query ({{REF:lst:cq06}}) is `FILTER (?tp != ?mp)`: the provider of the
-tool differs from the developer of the model.
-
-{{QUERY:cq06}}
-
-{{RESULT:cq06}}
-
-Four tools have no in-house models at all ({{REF:tab:cq06}}). GitHub Copilot, Cursor and
-Perplexity all depend on the same three labs (OpenAI, Anthropic, Google), which illustrates how
-concentrated the model layer of the market is. Ollama, a tool for running models locally, depends
-on six providers, all of which publish open weights.
-
-## CQ7: Model lineage
-
-The transitive relation `ait:derivedFrom` is followed with the property path `ait:derivedFrom+`
-({{REF:lst:cq07}}). The difference of two `xsd:date` values is an `xsd:duration` (for example
-`P130D`), from which the number of days is extracted with `REPLACE` and cast to an integer.
-
-{{QUERY:cq07}}
-
-{{RESULT:cq07}}
-
 The data assert only the direct predecessors (Sonnet 4.5 → Sonnet 4 → 3.7 Sonnet → 3.5 Sonnet),
-but the property path returns the whole chain ({{REF:tab:cq07}}). In both lineages the latest
-model followed its direct predecessor after 113–130 days; the earlier steps were longer (for
-example 249 days between Claude 3.5 Sonnet and 3.7 Sonnet). Two short lineages are not enough to
-generalise about release cycles – the query only shows how such an analysis can be done once the
-graph contains more model generations.
-
-## CQ8: Largest context window per provider
-
-A sub-query computes the maximum context window per provider ({{REF:lst:cq08}}); it is joined back
-to the models to find which model or models reach it, and ties are aggregated with `GROUP_CONCAT`.
-
-{{QUERY:cq08}}
-
-{{RESULT:cq08}}
-
-Google, OpenAI (GPT-4.1) and Meta (Llama 4 Maverick) offer context windows of about one million
-tokens ({{REF:tab:cq08}}). All Anthropic models in the graph share the same 200,000-token window,
-so five models tie for the maximum.
-
-## CQ9: Providers offering both text and image generation
-
-Two independent patterns for tools of the same provider (`?t1`, `?t2`) express that the provider
-offers both tasks; an `OPTIONAL` block looks for an image model developed by the same provider
-({{REF:lst:cq09}}).
-
-{{QUERY:cq09}}
-
-{{RESULT:cq09}}
-
-OpenAI and Google cover both tasks with their own image models, gpt-image-1 and Imagen 4
-({{REF:tab:cq09}}). Meta AI also generates images, but no Meta image model is part of the graph –
-the query reveals a gap in the data that could be filled in a future version. Midjourney is not
-listed because it only generates images.
-
-## CQ10: Free tools running on openly licensed models
-
-The query ({{REF:lst:cq10}}) joins tools, pricing plans with a price of 0 and models whose licence
-is an instance of `ait:OpenLicense`.
-
-{{QUERY:cq10}}
-
-{{RESULT:cq10}}
-
-Five tools can be used free of charge with an open-weights model ({{REF:tab:cq10}}). Ollama stands
-out with six such models because it runs them locally on the user's hardware; DeepSeek Chat,
-Meta AI and Qwen Chat are hosted chat applications of providers that publish the weights of their
-models.
-
-## Q11: Best scores of providers compared with the benchmark average
-
-This analytical query ({{REF:lst:q11}}) has two levels of aggregation: the sub-query computes the
-average score per benchmark (only benchmarks with at least five results are considered) and the
-outer query takes the best model of each provider (`MAX`) and computes its difference from the
-average in percentage points.
-
-{{QUERY:q11}}
-
-{{RESULT:q11}}
-
-The spread is largest on the agentic coding benchmark SWE-bench Verified ({{REF:tab:q11}}), where
-the best Anthropic model is 12.7 points above the average and DeepSeek 15.3 points below it. On the
-older MMLU benchmark the results are saturated – the best models of five providers are within
-4 points of the average, and only the smaller models (Mistral Small 3.1, Gemma 3 27B) fall clearly
-behind.
-
-## Q12: Analysis of model names with string functions
-
-The query ({{REF:lst:q12}}) uses `REGEX`, `REPLACE` with a capturing group, `STRBEFORE`, `STRAFTER`
-and `UCASE` to split names at their first version number into a model family and a version label
-(for example "Claude Sonnet 4.5" into "CLAUDE SONNET" and "4.5"), and then aggregates the releases
-per family with `HAVING (COUNT(?m) > 1)`.
-
-{{QUERY:q12}}
-
-{{RESULT:q12}}
-
-The query recovers model families purely from naming conventions ({{REF:tab:q12}}), which also
-shows the limits of this approach:
-
-- The version label is everything after the family name, so it keeps letter suffixes and variant
-  names: GPT-4o appears as "4o", not as "4", and the Gemini family contains two models with the
-  version number 2.5 that differ only in the variant ("2.5 Pro" and "2.5 Flash"). The same version
-  number therefore does not imply the same model.
-- Anthropic changed its naming scheme from "Claude 3.7 Sonnet" to "Claude Sonnet 4", so one product
-  line is split into the two families CLAUDE and CLAUDE SONNET.
-
-The explicit relation `ait:derivedFrom` (CQ7) is therefore the reliable way to express lineage;
-string analysis is useful only as a quick, approximate overview.
-
-## Q13: Competitor network
-
-The relation `competesWith` is declared symmetric but is stated in only one direction in the
-data; the alternative path `ait:competesWith|^ait:competesWith` follows both directions without
-reasoning ({{REF:lst:q13}}). `EXISTS` inside `IF` tests whether two competitors share an
-underlying model.
-
-{{QUERY:q13}}
-
-{{RESULT:q13}}
-
-ChatGPT has the most direct competitors ({{REF:tab:q13}}). In the coding segment (GitHub Copilot,
-Cursor, Claude Code, OpenAI Codex) competitors almost always share models – they compete on the
-product rather than on the model. In the chat segment competitors mostly use their own models;
-Claude, Le Chat and DeepSeek Chat share no model with any of their competitors.
-
-## Q14: Models used in tools but lacking benchmark results
-
-`FILTER NOT EXISTS` finds language models that are used by at least one tool but have no
-`BenchmarkResult` ({{REF:lst:q14}}). This is a data-quality check that identifies gaps in the
-graph.
-
-{{QUERY:q14}}
-
-{{RESULT:q14}}
-
-Two models used in production tools lack benchmark data in the graph ({{REF:tab:q14}}) and are
-candidates for the next data update.
-
-## Q15: Materialising tool dependencies with CONSTRUCT
-
-The `CONSTRUCT` query ({{REF:lst:q15}}) derives new knowledge: a direct link `schema:isBasedOn`
-from a tool to every external provider whose model it uses. The resulting graph
-({{REF:lst:q15res}}, stored in `results/q15-construct-tool-dependency.ttl`) could be added to the
-knowledge graph to answer dependency questions without the two-step path.
-
-{{QUERY:q15}}
-
-{{RESULT:q15}}
+but the property path returns the whole chain ({{REF:tab:cq05}}). The intervals between
+consecutive Claude Sonnet releases were 249, 87 and 130 days, and DeepSeek-R1 followed DeepSeek-V3
+after only 25 days. Two short lineages are not enough to generalise about release cycles – the
+query shows how such an analysis can be done once the graph contains more model generations.
 
 # SHACL validation
 
 The shapes (Knublauch & Kontokostas, 2017) are stored in `shacl/shapes.ttl` and were validated
-with pySHACL. They are organised into ten groups S1–S10 consisting of eleven node shapes; together
-they target every class of the ontology (`ait:OpenLicense` is covered through its superclass
-`ait:License`). Shape S10 uses a SPARQL-based constraint.
+with pySHACL. There are three node shapes S1–S3, one for each class that carries the data the
+queries depend on: tools, models and pricing plans. Shape S2 combines core constraints with a
+SPARQL-based constraint.
 
 ## S1 AIToolShape
 
 Every tool has a name of type `xsd:string`, exactly one provider (`sh:minCount 1` and
-`sh:maxCount 1`, value of class `ait:Provider`), at least one model of class `ait:AIModel`, at
-least one task and at least one pricing plan ({{REF:lst:AIToolShape}}).
+`sh:maxCount 1`, value of class `ait:Provider`), at least one model of class `ait:AIModel` and at
+least one pricing plan ({{REF:lst:AIToolShape}}). Without these values a tool would silently
+disappear from the results of CQ1, CQ2 and CQ4.
 
 {{SHAPE:AIToolShape}}
 
 ## S2 AIModelShape
 
 Every model has exactly one developer, exactly one release date of type `xsd:date`, exactly one
-licence and at least one input and one output modality. The context window and the parameter
-count are optional, but when present they must be single positive numbers of the right datatype,
-expressed with `sh:minExclusive 0` ({{REF:lst:AIModelShape}}).
+licence and exactly one positive integer context window (`sh:minExclusive 0`). In addition, a
+model cannot have been released before a model it is derived from. This temporal rule compares
+values of two different nodes and cannot be expressed with core SHACL constraints, so a
+`sh:SPARQLConstraint` is used; every row returned by its `SELECT` query is reported as a violation
+({{REF:lst:AIModelShape}}).
 
 {{SHAPE:AIModelShape}}
 
-## S3 LanguageModelShape and ImageGenerationModelShape
+## S3 PricingPlanShape
 
-These shapes add subclass-specific rules: a language model must state its context window and must
-output text (`sh:hasValue aid:Text`), and an image generation model must output images
-({{REF:lst:LanguageModelShape}} and {{REF:lst:ImageGenerationModelShape}}).
-
-{{SHAPE:LanguageModelShape}}
-
-{{SHAPE:ImageGenerationModelShape}}
-
-## S4 BenchmarkResultShape
-
-Every result refers to exactly one model and one benchmark and has exactly one decimal score in
-the interval [0, 100], expressed with `sh:minInclusive` and `sh:maxInclusive`
-({{REF:lst:BenchmarkResultShape}}).
-
-{{SHAPE:BenchmarkResultShape}}
-
-## S5 PricingPlanShape
-
-Every plan has a name and exactly one non-negative decimal price, and the currency must be one of
-the supported codes, expressed with `sh:in ("USD" "EUR")` ({{REF:lst:PricingPlanShape}}).
+Every plan has exactly one non-negative decimal price, and the currency must be one of the
+supported codes, expressed with `sh:in ("USD" "EUR")` ({{REF:lst:PricingPlanShape}}).
 
 {{SHAPE:PricingPlanShape}}
-
-## S6 ProviderShape
-
-Every provider has a name and a headquarters country; the founding year, if stated, must be a
-single value of type `xsd:gYear`, and the homepage must be an IRI rather than a string literal
-(`sh:nodeKind sh:IRI`) ({{REF:lst:ProviderShape}}).
-
-{{SHAPE:ProviderShape}}
-
-## S7 LicenseShape
-
-Every licence has exactly one SPDX identifier. The regular expression in `sh:pattern` accepts
-identifiers from the SPDX License List (for example `Apache-2.0`) as well as custom identifiers
-with the prefix `LicenseRef-`, which SPDX prescribes for licences that are not on the list
-({{REF:lst:LicenseShape}}).
-
-{{SHAPE:LicenseShape}}
-
-## S8 BenchmarkShape
-
-Every benchmark measures at least one task and states exactly one metric in which its scores are
-expressed ({{REF:lst:BenchmarkShape}}).
-
-{{SHAPE:BenchmarkShape}}
-
-## S9 VocabularyShape
-
-Tasks, modalities and integrations are controlled vocabularies whose instances are shown to users
-by name. One shape with three target classes requires that each of them has exactly one name
-({{REF:lst:VocabularyShape}}).
-
-{{SHAPE:VocabularyShape}}
-
-## S10 ModelLineageShape
-
-A model cannot have been released before a model it is derived from. This temporal rule compares
-values of two different nodes and cannot be expressed with core SHACL constraints, so a
-`sh:SPARQLConstraint` is used; every row returned by the `SELECT` query is reported as a violation
-({{REF:lst:ModelLineageShape}}).
-
-{{SHAPE:ModelLineageShape}}
 
 ## Validation results
 
@@ -673,14 +424,11 @@ The valid knowledge graph (`data/ai-tools-data.ttl`) conforms to all shapes:
 {{SHACL_VALID}}
 
 To test the shapes, the knowledge graph was validated together with the file
-`data/ai-tools-data-invalid.ttl`. The file contains eleven broken resources: a tool without a
-provider and a pricing plan, a tool "powered by" a provider instead of a model, a model with a
-string release date, a negative context window, no licence and audio-only output, an image model
-producing only text, a benchmark result with a score of 112.5 and no benchmark, a plan with a
-negative price in CZK, a model released before its predecessor, a provider with an integer
-founding year, no country and a string homepage, a licence with an invalid SPDX identifier, a
-benchmark without a task and a metric, and a task with two names. The violations found are listed
-in {{REF:tab:shacl}}.
+`data/ai-tools-data-invalid.ttl`. It contains four broken resources: a tool without a provider
+and a pricing plan that is "powered by" a provider instead of a model, a model with a string
+release date, a negative context window and no licence, a model released before the model it is
+derived from, and a plan with a negative price in an unsupported currency (CZK). The violations
+found are listed in {{REF:tab:shacl}}.
 
 {{TABLE:tab:shacl|SHACL violations found in the intentionally invalid data}}
 
@@ -693,33 +441,28 @@ strict for the real data.
 # Conclusion {-}
 
 The goal of the work – to design and build a knowledge graph of AI tools that answers practical
-selection and market-analysis questions – was achieved. We designed an ontology with 13 classes,
-25 properties and a range of OWL axioms, populated it with a knowledge graph of almost 1,000
-triples, answered ten competency questions and five additional analytical queries in SPARQL, and
-validated the data with eleven SHACL shapes that cover every class of the ontology.
+selection and market-analysis questions – was achieved with a deliberately compact design: an
+ontology with 5 classes, 11 properties and OWL axioms, a knowledge graph of about 230 triples,
+five competency questions answered in SPARQL and three SHACL shapes.
 
-The most valuable modelling decisions were the separation of tools from models and the modelling
-of benchmark results and pricing plans as separate nodes. They enable the most interesting
-analyses: dependencies between providers (CQ6, Q15), price comparisons (CQ3) and comparison of
-models with benchmark averages (Q11). The queries also showed, for example, that third-party
-tools such as GitHub Copilot, Cursor and Perplexity rely on the models of the same three providers,
-and that openly licensed models reach the level of closed models on older benchmarks.
+The most valuable modelling decision was the separation of tools from models, both linked to
+their providers. It enables the most interesting analyses: dependencies between providers (CQ4),
+availability of open-weights models in free tools (CQ1) and model lineage (CQ5). The queries
+showed, for example, that third-party coding tools such as GitHub Copilot and Cursor rely on the
+models of the same three providers.
 
 **Limitations.** The data are a manually created snapshot as of 30 September 2025 and will age
-quickly; benchmark scores are mostly vendor-reported under different settings, and some
-conclusions (for example about release intervals in CQ7) are based on only a few data points.
+quickly; the graph covers only a small selection of tools and models, and some conclusions (for
+example about release intervals in CQ5) are based on only a few data points.
 
 **Future work.** A natural next step would be to populate the graph automatically from
-structured sources (for example Hugging Face model cards, Wikidata and public leaderboards) using
-YARRRML or RML mappings, to track prices and benchmark results over time, to add API pricing per
-token and to extend the `Task` concept into a SKOS hierarchy (for example *code completion* as a
-narrower concept of *code generation*).
+structured sources (for example Hugging Face model cards and Wikidata) using YARRRML or RML
+mappings, to track prices over time, and to extend the ontology with benchmark results, supported
+tasks and integrations of the tools.
 
 # References {-}
 
 Beckett, D., Berners-Lee, T., Prud'hommeaux, E., & Carothers, G. (2014). *RDF 1.1 Turtle: Terse RDF triple language* (W3C Recommendation). World Wide Web Consortium. https://www.w3.org/TR/turtle/
-
-Brickley, D., & Miller, L. (2014). *FOAF vocabulary specification 0.99*. http://xmlns.com/foaf/spec/
 
 DCMI Usage Board. (2020). *DCMI metadata terms*. Dublin Core Metadata Initiative. https://www.dublincore.org/specifications/dublin-core/dcmi-terms/
 
@@ -733,15 +476,9 @@ Hogan, A., Blomqvist, E., Cochez, M., d'Amato, C., de Melo, G., Gutierrez, C., K
 
 Knublauch, H., & Kontokostas, D. (Eds.). (2017). *Shapes Constraint Language (SHACL)* (W3C Recommendation). World Wide Web Consortium. https://www.w3.org/TR/shacl/
 
-Miles, A., & Bechhofer, S. (Eds.). (2009). *SKOS Simple Knowledge Organization System reference* (W3C Recommendation). World Wide Web Consortium. https://www.w3.org/TR/skos-reference/
-
-Noy, N., & Rector, A. (Eds.). (2006). *Defining n-ary relations on the Semantic Web* (W3C Working Group Note). World Wide Web Consortium. https://www.w3.org/TR/swbp-n-aryRelations/
-
 Noy, N. F., & McGuinness, D. L. (2001). *Ontology development 101: A guide to creating your first ontology* (Technical Report KSL-01-05). Stanford Knowledge Systems Laboratory.
 
 Publio, G. C., Esteves, D., Ławrynowicz, A., Panov, P., Soldatova, L., Soru, T., Vanschoren, J., & Zafar, H. (2018). *ML-Schema: Exposing the semantics of machine learning with schemas and ontologies*. arXiv. https://doi.org/10.48550/arXiv.1807.05351
-
-SPDX Workgroup. (n.d.). *SPDX license list*. The Linux Foundation. Retrieved November 10, 2026, from https://spdx.org/licenses/
 
 Vandenbussche, P.-Y., Atemezing, G. A., Poveda-Villalón, M., & Vatant, B. (2017). Linked Open Vocabularies (LOV): A gateway to reusable semantic vocabularies on the Web. *Semantic Web, 8*(3), 437–452. https://doi.org/10.3233/SW-160213
 
@@ -762,8 +499,8 @@ All artefacts of the work are available in the public repository
 | `ontology/ai-tools.ttl` | ontology (OWL 2, Turtle) |
 | `data/ai-tools-data.ttl` | knowledge graph |
 | `data/ai-tools-data-invalid.ttl` | intentionally invalid data for testing the SHACL shapes |
-| `queries/*.rq` | SPARQL queries CQ1–CQ10 and Q11–Q15 |
-| `shacl/shapes.ttl` | SHACL shapes S1–S10 |
+| `queries/*.rq` | SPARQL queries CQ1–CQ5 |
+| `shacl/shapes.ttl` | SHACL shapes S1–S3 |
 | `results/` | query results (CSV, Markdown, Turtle) and SHACL reports |
 | `scripts/build.py` | build pipeline: parsing, documentation check, reasoning, queries, SHACL, diagram |
 | `scripts/build_docx.py` | conversion of the report into the FIS Word template |
@@ -782,7 +519,7 @@ declaration at the beginning of the document.
 |---|---|---|---|
 | Choice of domain and core classes | – | – | Domain and initial list of classes proposed by Matěj Fadrhons. |
 | Ontology | Claude Code (Anthropic) | Drafting classes, properties, axioms and documentation from our list of classes. | Review of the design decisions. |
-| Data | Claude Code (Anthropic) | Generating the instance data from public information about tools, models, prices and benchmarks. | Review of the data, decision on the snapshot date. |
+| Data | Claude Code (Anthropic) | Generating the instance data from public information about tools, models, licences and prices. | Review of the data, decision on the snapshot date. |
 | SPARQL queries and SHACL shapes | Claude Code (Anthropic) | Drafting the queries for the competency questions and the shapes. | Review of the competency questions and of the query results. |
 | Build scripts | Claude Code (Anthropic) | Generating the source code of the build pipeline. | Running and checking the pipeline. |
 | Text of the report | Claude Code (Anthropic) | Drafting and language editing of the text. | Review and corrections of the text. |

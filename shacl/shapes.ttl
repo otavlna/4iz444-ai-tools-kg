@@ -1,21 +1,18 @@
 @prefix sh:     <http://www.w3.org/ns/shacl#> .
 @prefix ait:    <https://otavlna.github.io/4iz444-ai-tools-kg/ontology#> .
-@prefix aid:    <https://otavlna.github.io/4iz444-ai-tools-kg/data/> .
 @prefix aish:   <https://otavlna.github.io/4iz444-ai-tools-kg/shapes#> .
 @prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix owl:    <http://www.w3.org/2002/07/owl#> .
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
-@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
 
 # Prefix declarations used by the SPARQL-based constraint
 aish:
     a owl:Ontology ;
-    sh:declare [ sh:prefix "ait" ; sh:namespace "https://otavlna.github.io/4iz444-ai-tools-kg/ontology#"^^xsd:anyURI ] ,
-               [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+    sh:declare [ sh:prefix "ait" ; sh:namespace "https://otavlna.github.io/4iz444-ai-tools-kg/ontology#"^^xsd:anyURI ] .
 
 #################################################################
 # S1  Every AI tool has a name, exactly one provider, at least one
-#     model, at least one supported task and at least one pricing plan.
+#     model and at least one pricing plan.
 #################################################################
 aish:AIToolShape
     a sh:NodeShape ;
@@ -36,11 +33,6 @@ aish:AIToolShape
         sh:class ait:AIModel ;
         sh:message "An AI tool must be powered by at least one ait:AIModel." ;
     ] , [
-        sh:path ait:supportsTask ;
-        sh:minCount 1 ;
-        sh:class ait:Task ;
-        sh:message "An AI tool must support at least one ait:Task." ;
-    ] , [
         sh:path ait:hasPricingPlan ;
         sh:minCount 1 ;
         sh:class ait:PricingPlan ;
@@ -49,8 +41,8 @@ aish:AIToolShape
 
 #################################################################
 # S2  Every AI model has one developer, one release date (xsd:date),
-#     one licence, input/output modalities and - if stated - a positive
-#     context window and parameter count.
+#     one licence and a positive context window, and it cannot be
+#     released before a model it is derived from (SPARQL constraint).
 #################################################################
 aish:AIModelShape
     a sh:NodeShape ;
@@ -71,187 +63,12 @@ aish:AIModelShape
         sh:class ait:License ;
         sh:message "An AI model must have exactly one licence." ;
     ] , [
-        sh:path ait:inputModality ;
-        sh:minCount 1 ;
-        sh:class ait:Modality ;
-        sh:message "An AI model must declare at least one input modality." ;
-    ] , [
-        sh:path ait:outputModality ;
-        sh:minCount 1 ;
-        sh:class ait:Modality ;
-        sh:message "An AI model must declare at least one output modality." ;
-    ] , [
         sh:path ait:contextWindow ;
-        sh:maxCount 1 ;
+        sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:integer ;
         sh:minExclusive 0 ;
-        sh:message "The context window must be a single positive integer (number of tokens)." ;
-    ] , [
-        sh:path ait:parameterCount ;
-        sh:maxCount 1 ;
-        sh:datatype xsd:decimal ;
-        sh:minExclusive 0 ;
-        sh:message "The parameter count must be a single positive decimal (billions of parameters)." ;
-    ] .
-
-#################################################################
-# S3  Language models must state their context window and image
-#     generation models must produce images.
-#################################################################
-aish:LanguageModelShape
-    a sh:NodeShape ;
-    sh:targetClass ait:LanguageModel ;
-    sh:property [
-        sh:path ait:contextWindow ;
-        sh:minCount 1 ;
-        sh:message "A language model must state its context window." ;
-    ] , [
-        sh:path ait:outputModality ;
-        sh:hasValue aid:Text ;
-        sh:message "A language model must produce text output." ;
-    ] .
-
-aish:ImageGenerationModelShape
-    a sh:NodeShape ;
-    sh:targetClass ait:ImageGenerationModel ;
-    sh:property [
-        sh:path ait:outputModality ;
-        sh:hasValue aid:Image ;
-        sh:message "An image generation model must produce image output." ;
-    ] .
-
-#################################################################
-# S4  Every benchmark result links exactly one model and one benchmark
-#     and has exactly one score between 0 and 100.
-#################################################################
-aish:BenchmarkResultShape
-    a sh:NodeShape ;
-    sh:targetClass ait:BenchmarkResult ;
-    sh:property [
-        sh:path ait:evaluatedModel ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:class ait:AIModel ;
-        sh:message "A benchmark result must refer to exactly one evaluated AI model." ;
-    ] , [
-        sh:path ait:onBenchmark ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:class ait:Benchmark ;
-        sh:message "A benchmark result must refer to exactly one benchmark." ;
-    ] , [
-        sh:path ait:score ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 100 ;
-        sh:message "A benchmark score must be a single decimal between 0 and 100." ;
-    ] .
-
-#################################################################
-# S5  Every pricing plan has a non-negative monthly price in a
-#     supported currency.
-#################################################################
-aish:PricingPlanShape
-    a sh:NodeShape ;
-    sh:targetClass ait:PricingPlan ;
-    sh:property [
-        sh:path rdfs:label ;
-        sh:minCount 1 ;
-        sh:message "A pricing plan must have a name." ;
-    ] , [
-        sh:path ait:monthlyPrice ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:message "A pricing plan must have exactly one non-negative monthly price (xsd:decimal)." ;
-    ] , [
-        sh:path ait:currency ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:in ( "USD" "EUR" ) ;
-        sh:message "The currency must be one of the supported ISO 4217 codes: USD, EUR." ;
-    ] .
-
-#################################################################
-# S6  Every provider has a name, at most one founding year of type
-#     xsd:gYear, a headquarters country and its homepage is an IRI.
-#################################################################
-aish:ProviderShape
-    a sh:NodeShape ;
-    sh:targetClass ait:Provider ;
-    sh:property [
-        sh:path rdfs:label ;
-        sh:minCount 1 ;
-        sh:datatype xsd:string ;
-        sh:message "A provider must have a name (rdfs:label of type xsd:string)." ;
-    ] , [
-        sh:path ait:foundedYear ;
-        sh:maxCount 1 ;
-        sh:datatype xsd:gYear ;
-        sh:message "The founding year must be a single value of type xsd:gYear." ;
-    ] , [
-        sh:path ait:headquartersCountry ;
-        sh:minCount 1 ;
-        sh:datatype xsd:string ;
-        sh:message "A provider must state its headquarters country." ;
-    ] , [
-        sh:path foaf:homepage ;
-        sh:nodeKind sh:IRI ;
-        sh:message "A homepage must be an IRI, not a literal." ;
-    ] .
-
-#################################################################
-# S7  Every licence has exactly one SPDX identifier - either an id
-#     from the SPDX License List or a "LicenseRef-" custom id.
-#################################################################
-aish:LicenseShape
-    a sh:NodeShape ;
-    sh:targetClass ait:License ;
-    sh:property [
-        sh:path ait:spdxId ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:datatype xsd:string ;
-        sh:pattern "^(LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9][A-Za-z0-9.+-]*)$" ;
-        sh:message "A licence must have exactly one valid SPDX identifier (e.g. 'Apache-2.0' or 'LicenseRef-Proprietary')." ;
-    ] .
-
-#################################################################
-# S8  Every benchmark measures at least one task and states its metric.
-#################################################################
-aish:BenchmarkShape
-    a sh:NodeShape ;
-    sh:targetClass ait:Benchmark ;
-    sh:property [
-        sh:path ait:measuresTask ;
-        sh:minCount 1 ;
-        sh:class ait:Task ;
-        sh:message "A benchmark must measure at least one ait:Task." ;
-    ] , [
-        sh:path ait:metric ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:datatype xsd:string ;
-        sh:message "A benchmark must state exactly one metric." ;
-    ] .
-
-#################################################################
-# S9  Controlled vocabularies (tasks, modalities, integrations) have
-#     exactly one name each.
-#################################################################
-aish:VocabularyShape
-    a sh:NodeShape ;
-    sh:targetClass ait:Task , ait:Modality , ait:Integration ;
-    sh:property [
-        sh:path rdfs:label ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:datatype xsd:string ;
-        sh:message "A task, modality or integration must have exactly one name." ;
-    ] .
-
-#################################################################
-# S10 (SPARQL-based) A model cannot be released before a model it is
-#     derived from.
-#################################################################
-aish:ModelLineageShape
-    a sh:NodeShape ;
-    sh:targetClass ait:AIModel ;
+        sh:message "An AI model must have exactly one positive integer context window (number of tokens)." ;
+    ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:message "Model {$this} (released {?date}) is derived from {?parent}, which was released later ({?parentDate})." ;
@@ -265,4 +82,24 @@ aish:ModelLineageShape
                 FILTER (?date < ?parentDate)
             }
         """ ;
+    ] .
+
+#################################################################
+# S3  Every pricing plan has exactly one non-negative decimal price
+#     in one of the supported currencies.
+#################################################################
+aish:PricingPlanShape
+    a sh:NodeShape ;
+    sh:targetClass ait:PricingPlan ;
+    sh:property [
+        sh:path ait:monthlyPrice ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "A pricing plan must have exactly one non-negative monthly price (xsd:decimal)." ;
+    ] , [
+        sh:path ait:currency ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "USD" "EUR" ) ;
+        sh:message "The currency must be one of the supported ISO 4217 codes: USD, EUR." ;
     ] .

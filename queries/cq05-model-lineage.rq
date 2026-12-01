@@ -1,5 +1,5 @@
-# CQ7: What is the complete lineage (all predecessor models) of Claude Sonnet 4.5 and
-#      of GPT-5, and how many days separate each ancestor from the model?
+# CQ5: What is the complete lineage (all predecessor models) of Claude Sonnet 4.5 and
+#      of DeepSeek-R1, and how many days separate each ancestor from the model?
 #      Uses a property path to follow the transitive ait:derivedFrom relation.
 PREFIX ait:  <https://otavlna.github.io/4iz444-ai-tools-kg/ontology#>
 PREFIX aid:  <https://otavlna.github.io/4iz444-ai-tools-kg/data/>
@@ -8,7 +8,7 @@ PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
 
 SELECT ?model ?ancestor ?ancestorReleased ?daysBefore
 WHERE {
-  VALUES ?m { aid:ClaudeSonnet45 aid:GPT5 }
+  VALUES ?m { aid:ClaudeSonnet45 aid:DeepSeekR1 }
   ?m rdfs:label ?model ;
      ait:releaseDate ?released ;
      ait:derivedFrom+ ?a .

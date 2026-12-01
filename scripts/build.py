@@ -253,10 +253,7 @@ def run_queries(g: Graph) -> dict[str, dict]:
 
 
 # --------------------------------------------------------------------------- 6
-SHAPE_IDS = {"AIToolShape": "S1", "AIModelShape": "S2", "LanguageModelShape": "S3",
-             "ImageGenerationModelShape": "S3", "BenchmarkResultShape": "S4",
-             "PricingPlanShape": "S5", "ProviderShape": "S6", "LicenseShape": "S7",
-             "BenchmarkShape": "S8", "VocabularyShape": "S9", "ModelLineageShape": "S10"}
+SHAPE_IDS = {"AIToolShape": "S1", "AIModelShape": "S2", "PricingPlanShape": "S3"}
 
 
 def shacl(onto: Graph, data: Graph, shapes: Graph, label: str):
@@ -356,8 +353,6 @@ def diagram(onto: Graph) -> None:
             if str(sup).startswith(str(AIT)):
                 dot.append(f'  "{label_of(onto, c)}" -> "{label_of(onto, sup)}" '
                            f'[arrowhead=empty, style=dashed, color="#888888", label="subClassOf", fontcolor="#666666"];')
-    dot.append(f'  "LanguageModel" -> "ImageGenerationModel" [dir=both, arrowhead=none, arrowtail=none, '
-               f'style=dotted, color="#b03030", label="disjointWith", fontcolor="#b03030", constraint=false];')
     dot.append("}")
     dot_path = FIGURES / "ontology.dot"
     dot_path.write_text("\n".join(dot))

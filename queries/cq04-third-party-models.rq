@@ -1,4 +1,4 @@
-# CQ6: Which AI tools are powered by models developed by a different provider than
+# CQ4: Which AI tools are powered by models developed by a different provider than
 #      the one offering the tool, and which external providers do they depend on?
 PREFIX ait:  <https://otavlna.github.io/4iz444-ai-tools-kg/ontology#>
 PREFIX aid:  <https://otavlna.github.io/4iz444-ai-tools-kg/data/>

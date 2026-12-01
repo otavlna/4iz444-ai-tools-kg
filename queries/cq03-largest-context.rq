@@ -1,4 +1,4 @@
-# CQ8: Which language model(s) have the largest context window for each provider?
+# CQ3: Which model(s) have the largest context window for each provider?
 #      A sub-query computes the per-provider maximum; ties are listed together.
 PREFIX ait:  <https://otavlna.github.io/4iz444-ai-tools-kg/ontology#>
 PREFIX aid:  <https://otavlna.github.io/4iz444-ai-tools-kg/data/>
@@ -11,7 +11,7 @@ WHERE {
   {
     SELECT ?p (MAX(?cw) AS ?contextWindow)
     WHERE {
-      ?x a ait:LanguageModel ;
+      ?x a ait:AIModel ;
          ait:developedBy ?p ;
          ait:contextWindow ?cw .
     }
@@ -20,7 +20,7 @@ WHERE {
   {
     SELECT ?p ?m ?model ?contextWindow
     WHERE {
-      ?m a ait:LanguageModel ;
+      ?m a ait:AIModel ;
          ait:developedBy ?p ;
          ait:contextWindow ?contextWindow ;
          rdfs:label ?model .
