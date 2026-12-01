@@ -19,7 +19,7 @@ A knowledge graph describing AI tools (ChatGPT, Claude, Gemini, GitHub Copilot, 
 | [`data/ai-tools-data-invalid.ttl`](data/ai-tools-data-invalid.ttl) | Intentionally invalid data to demonstrate SHACL validation |
 | [`queries/`](queries/) | SPARQL queries for the competency questions CQ1–CQ5 |
 | [`shacl/shapes.ttl`](shacl/shapes.ttl) | SHACL shapes S1–S3 (incl. a SPARQL-based constraint) |
-| [`results/`](results/) | Query results (CSV / Markdown / Turtle) and SHACL validation reports |
+| [`results/`](results/) | Query results (CSV / Markdown) and SHACL validation reports |
 | [`scripts/build.py`](scripts/build.py) | Build pipeline: parsing, documentation check, OWL RL reasoning + consistency check, queries, SHACL, diagram, report assembly |
 | [`report/report.md`](report/report.md), [`report/frontmatter.md`](report/frontmatter.md) | Report source (placeholders are filled in by the build) |
 | [`scripts/build_docx.py`](scripts/build_docx.py), [`scripts/make_pdf.py`](scripts/make_pdf.py) | Conversion of the report into the FIS Word template ([`report/template/fis-template.docx`](report/template/fis-template.docx)) and rendering to PDF |
