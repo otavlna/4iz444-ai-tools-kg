@@ -18,11 +18,12 @@
     rdfs:label "AI Tools Catalogue Ontology"@en ;
     rdfs:comment """Ontology describing a catalogue of AI tools (end-user products such as
 ChatGPT, Claude or GitHub Copilot), the AI models that power them, their providers, the licences
-of the models and the pricing plans of the tools. Created as a semestral project for the course
+of the models, the tasks and integrations of the tools, their pricing plans and the benchmark
+results of the models. Created as a semestral project for the course
 4IZ444 at the Prague University of Economics and Business."""@en ;
     dcterms:creator "Ota Vlna" , "Matěj Fadrhons" ;
     dcterms:created "2026-11-10"^^xsd:date ;
-    owl:versionInfo "2.0.0" ;
+    owl:versionInfo "2.1.0" ;
     vann:preferredNamespacePrefix "ait" ;
     vann:preferredNamespaceUri "https://otavlna.github.io/4iz444-ai-tools-kg/ontology#" .
 
@@ -44,6 +45,8 @@ schema:creator  a owl:ObjectProperty .
 schema:SoftwareApplication a owl:Class .
 schema:Organization        a owl:Class .
 schema:Offer               a owl:Class .
+schema:Dataset             a owl:Class .
+mls:ModelEvaluation        a owl:Class .
 dcterms:LicenseDocument    a owl:Class .
 mls:Model                  a owl:Class .
 
@@ -81,8 +84,31 @@ ait:PricingPlan
     rdfs:label "pricing plan"@en ;
     rdfs:comment "A subscription tier under which an AI tool is offered, with a monthly price (0 for free tiers) and a currency."@en .
 
+ait:Task
+    a owl:Class ;
+    rdfs:label "task"@en ;
+    rdfs:comment "A kind of work a user can accomplish with an AI tool, e.g. code generation, conversation, image generation or web search."@en .
+
+ait:Integration
+    a owl:Class ;
+    rdfs:label "integration"@en ;
+    rdfs:comment "A platform, application or interface through which an AI tool can be used, e.g. a web app, Visual Studio Code or a command-line interface."@en .
+
+ait:Benchmark
+    a owl:Class ;
+    rdfs:subClassOf schema:Dataset ;
+    rdfs:label "benchmark"@en ;
+    rdfs:comment "A standardised evaluation dataset and protocol used to compare AI models, e.g. SWE-bench Verified or GPQA Diamond."@en .
+
+ait:BenchmarkResult
+    a owl:Class ;
+    rdfs:subClassOf mls:ModelEvaluation ;
+    rdfs:label "benchmark result"@en ;
+    rdfs:comment "The score a particular AI model achieved on a particular benchmark (an n-ary relation between a model, a benchmark and a numeric score)."@en .
+
 [] a owl:AllDisjointClasses ;
-    owl:members ( ait:AITool ait:AIModel ait:Provider ait:License ait:PricingPlan ) .
+    owl:members ( ait:AITool ait:AIModel ait:Provider ait:License ait:PricingPlan
+                  ait:Task ait:Integration ait:Benchmark ait:BenchmarkResult ) .
 
 #################################################################
 #    Object properties
@@ -133,6 +159,34 @@ ait:derivedFrom
     rdfs:label "derived from"@en ;
     rdfs:comment "The model is a successor or other derivative of the referenced earlier model. Transitive: following the chain yields the whole model lineage."@en .
 
+ait:supportsTask
+    a owl:ObjectProperty ;
+    rdfs:domain ait:AITool ;
+    rdfs:range ait:Task ;
+    rdfs:label "supports task"@en ;
+    rdfs:comment "A task that users can accomplish with the AI tool."@en .
+
+ait:integratesWith
+    a owl:ObjectProperty ;
+    rdfs:domain ait:AITool ;
+    rdfs:range ait:Integration ;
+    rdfs:label "integrates with"@en ;
+    rdfs:comment "A platform or interface through which the AI tool can be used."@en .
+
+ait:evaluatedModel
+    a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ait:BenchmarkResult ;
+    rdfs:range ait:AIModel ;
+    rdfs:label "evaluated model"@en ;
+    rdfs:comment "The AI model whose performance the benchmark result records."@en .
+
+ait:onBenchmark
+    a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ait:BenchmarkResult ;
+    rdfs:range ait:Benchmark ;
+    rdfs:label "on benchmark"@en ;
+    rdfs:comment "The benchmark on which the result was obtained."@en .
+
 #################################################################
 #    Datatype properties
 #################################################################
@@ -150,7 +204,7 @@ ait:contextWindow
     rdfs:domain ait:AIModel ;
     rdfs:range xsd:integer ;
     rdfs:label "context window"@en ;
-    rdfs:comment "Maximum number of tokens the model can process in a single request (input plus output)."@en .
+    rdfs:comment "Maximum number of tokens a language model can process in a single request (input plus output); not stated for image generation models."@en .
 
 ait:openWeights
     a owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -172,3 +226,10 @@ ait:currency
     rdfs:range xsd:string ;
     rdfs:label "currency"@en ;
     rdfs:comment "ISO 4217 code of the currency in which the monthly price is stated, e.g. 'USD'."@en .
+
+ait:score
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ait:BenchmarkResult ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "score"@en ;
+    rdfs:comment "Numeric result of the evaluation in percent (0-100), e.g. the share of solved tasks."@en .

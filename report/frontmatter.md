@@ -52,9 +52,9 @@ We confirm that:
 Abstrakt
 
 ## abstract-cs
-Práce se zabývá návrhem a vytvořením znalostního grafu, který popisuje katalog nástrojů umělé inteligence – produkty jako ChatGPT, Claude, Gemini nebo GitHub Copilot – spolu s modely, na kterých tyto nástroje běží, jejich poskytovateli, licencemi modelů a cenovými plány nástrojů. Znalostní graf má sloužit jako podpora při výběru AI nástroje pro vývojáře, IT oddělení a analytiky trhu.
+Práce se zabývá návrhem a vytvořením znalostního grafu, který popisuje katalog nástrojů umělé inteligence – produkty jako ChatGPT, Claude Code, GitHub Copilot nebo Midjourney – spolu s modely, na kterých tyto nástroje běží, jejich poskytovateli, podporovanými úlohami, integracemi, licencemi, cenovými plány a výsledky benchmarků. Znalostní graf má sloužit jako podpora při výběru AI nástroje pro vývojáře, IT oddělení a analytiky trhu.
 
-Na základě pěti kompetenčních otázek byla navržena záměrně kompaktní ontologie v jazyce OWL 2 s 5 třídami, 11 vlastnostmi a axiomy (disjunktnost tříd, funkční a tranzitivní vlastnosti, sladění s existujícími slovníky schema.org, W3C ML Schema a Dublin Core). Klíčovým rozhodnutím je oddělení nástroje od modelu. Ontologie byla naplněna daty o 8 nástrojích, 11 modelech a 8 poskytovatelích (přibližně 230 trojic), kompetenční otázky byly převedeny do jazyka SPARQL a kvalita dat je kontrolována třemi tvary SHACL. Výsledky ukazují například silnou koncentraci trhu na úrovni modelů – nástroje třetích stran stojí na modelech stejných tří poskytovatelů.
+Na základě sedmi kompetenčních otázek byla navržena ontologie v jazyce OWL 2 s 9 třídami, 16 vlastnostmi a axiomy (disjunktnost tříd, funkční a tranzitivní vlastnosti, sladění s existujícími slovníky schema.org, W3C ML Schema a Dublin Core). Ontologie odděluje nástroj od modelu a modeluje výsledky benchmarků jako n-ární vztah. Byla naplněna daty o 13 nástrojích, 15 modelech a 10 poskytovatelích (přibližně 500 trojic), kompetenční otázky byly převedeny do jazyka SPARQL a kvalita dat je kontrolována čtyřmi tvary SHACL. Výsledky ukazují například, že GitHub Copilot nabízí nejlépe hodnocený model za poloviční cenu oproti ostatním nástrojům a že nástroje třetích stran stojí na modelech stejných tří poskytovatelů.
 
 ## keywords-cs-heading
 Klíčová slova
@@ -66,9 +66,9 @@ znalostní graf, ontologie, OWL, SPARQL, SHACL, umělá inteligence, jazykové m
 Abstract
 
 ## abstract-en
-This work designs and builds a knowledge graph describing a catalogue of artificial intelligence tools – products such as ChatGPT, Claude, Gemini or GitHub Copilot – together with the models that power them, their providers, the licences of the models and the pricing plans of the tools. The knowledge graph is intended to support the selection of AI tools by developers, IT departments and market analysts.
+This work designs and builds a knowledge graph describing a catalogue of artificial intelligence tools – products such as ChatGPT, Claude Code, GitHub Copilot or Midjourney – together with the models that power them, their providers, supported tasks, integrations, licences, pricing plans and benchmark results. The knowledge graph is intended to support the selection of AI tools by developers, IT departments and market analysts.
 
-Based on five competency questions, a deliberately compact OWL 2 ontology with 5 classes, 11 properties and a range of axioms (class disjointness, functional and transitive properties, alignment with the existing vocabularies schema.org, W3C ML Schema and Dublin Core) was designed. The key modelling decision is the separation of tools from models. The ontology was populated with data on 8 tools, 11 models and 8 providers (about 230 triples), the competency questions were translated into SPARQL, and data quality is checked by three SHACL shapes. The results show, for example, a strong concentration of the market at the model level – third-party tools rely on the models of the same three providers.
+Based on seven competency questions, an OWL 2 ontology with 9 classes, 16 properties and a range of axioms (class disjointness, functional and transitive properties, alignment with the existing vocabularies schema.org, W3C ML Schema and Dublin Core) was designed. The ontology separates tools from models and represents benchmark results as an n-ary relation. It was populated with data on 13 tools, 15 models and 10 providers (about 500 triples), the competency questions were translated into SPARQL, and data quality is checked by four SHACL shapes. The results show, for example, that GitHub Copilot offers the best-scoring model for half the price of the other tools and that third-party tools rely on the models of the same three providers.
 
 ## keywords-en-heading
 Keywords

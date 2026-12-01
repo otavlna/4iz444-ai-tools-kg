@@ -12,7 +12,7 @@ aish:
 
 #################################################################
 # S1  Every AI tool has a name, exactly one provider, at least one
-#     model and at least one pricing plan.
+#     model, task, integration and pricing plan.
 #################################################################
 aish:AIToolShape
     a sh:NodeShape ;
@@ -33,6 +33,16 @@ aish:AIToolShape
         sh:class ait:AIModel ;
         sh:message "An AI tool must be powered by at least one ait:AIModel." ;
     ] , [
+        sh:path ait:supportsTask ;
+        sh:minCount 1 ;
+        sh:class ait:Task ;
+        sh:message "An AI tool must support at least one ait:Task." ;
+    ] , [
+        sh:path ait:integratesWith ;
+        sh:minCount 1 ;
+        sh:class ait:Integration ;
+        sh:message "An AI tool must be available through at least one ait:Integration." ;
+    ] , [
         sh:path ait:hasPricingPlan ;
         sh:minCount 1 ;
         sh:class ait:PricingPlan ;
@@ -41,8 +51,8 @@ aish:AIToolShape
 
 #################################################################
 # S2  Every AI model has one developer, one release date (xsd:date),
-#     one licence and a positive context window, and it cannot be
-#     released before a model it is derived from (SPARQL constraint).
+#     one licence and - if stated - a positive context window, and it
+#     cannot be released before a model it is derived from (SPARQL).
 #################################################################
 aish:AIModelShape
     a sh:NodeShape ;
@@ -64,10 +74,10 @@ aish:AIModelShape
         sh:message "An AI model must have exactly one licence." ;
     ] , [
         sh:path ait:contextWindow ;
-        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:maxCount 1 ;
         sh:datatype xsd:integer ;
         sh:minExclusive 0 ;
-        sh:message "An AI model must have exactly one positive integer context window (number of tokens)." ;
+        sh:message "The context window must be a single positive integer (number of tokens)." ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -102,4 +112,29 @@ aish:PricingPlanShape
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:in ( "USD" "EUR" ) ;
         sh:message "The currency must be one of the supported ISO 4217 codes: USD, EUR." ;
+    ] .
+
+#################################################################
+# S4  Every benchmark result links exactly one model and one benchmark
+#     and has exactly one score between 0 and 100.
+#################################################################
+aish:BenchmarkResultShape
+    a sh:NodeShape ;
+    sh:targetClass ait:BenchmarkResult ;
+    sh:property [
+        sh:path ait:evaluatedModel ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class ait:AIModel ;
+        sh:message "A benchmark result must refer to exactly one ait:AIModel." ;
+    ] , [
+        sh:path ait:onBenchmark ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class ait:Benchmark ;
+        sh:message "A benchmark result must refer to exactly one benchmark." ;
+    ] , [
+        sh:path ait:score ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ; sh:maxInclusive 100 ;
+        sh:message "A benchmark score must be a single decimal between 0 and 100." ;
     ] .

@@ -6,7 +6,8 @@
 # Intentionally invalid data used to test the SHACL shapes (validated together with
 # ai-tools-data.ttl). Every resource breaks one or more constraints.
 
-# S1: no provider, "powered by" a provider instead of a model, no pricing plan
+# S1: no provider, "powered by" a provider instead of a model, no task, no integration,
+#     no pricing plan
 aid:BadTool a ait:AITool ;
     rdfs:label "Broken tool" ;
     ait:poweredBy aid:OpenAI .
@@ -32,3 +33,8 @@ aid:BadPlan a ait:PricingPlan ;
     rdfs:label "Broken plan" ;
     ait:monthlyPrice -10.00 ;
     ait:currency "CZK" .
+
+# S4: score above 100 and no benchmark
+aid:BadResult a ait:BenchmarkResult ;
+    ait:evaluatedModel aid:GPT5 ;
+    ait:score 112.5 .

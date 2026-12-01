@@ -1,4 +1,4 @@
-# CQ5: What is the complete lineage (all predecessor models) of Claude Sonnet 4.5 and
+# CQ7: What is the complete lineage (all predecessor models) of Claude Sonnet 4.5 and
 #      of DeepSeek-R1, and how many days separate each ancestor from the model?
 #      Uses a property path to follow the transitive ait:derivedFrom relation.
 PREFIX ait:  <https://otavlna.github.io/4iz444-ai-tools-kg/ontology#>

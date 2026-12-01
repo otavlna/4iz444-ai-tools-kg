@@ -253,7 +253,8 @@ def run_queries(g: Graph) -> dict[str, dict]:
 
 
 # --------------------------------------------------------------------------- 6
-SHAPE_IDS = {"AIToolShape": "S1", "AIModelShape": "S2", "PricingPlanShape": "S3"}
+SHAPE_IDS = {"AIToolShape": "S1", "AIModelShape": "S2", "PricingPlanShape": "S3",
+             "BenchmarkResultShape": "S4"}
 
 
 def shacl(onto: Graph, data: Graph, shapes: Graph, label: str):

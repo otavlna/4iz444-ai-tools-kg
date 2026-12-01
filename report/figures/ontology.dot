@@ -5,13 +5,21 @@ digraph G {
   edge [fontname="Helvetica", fontsize=9, color="#3b5b8c", fontcolor="#1f3a66"];
   "AIModel" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e3ecfa"><TR><TD><B>AIModel</B></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">contextWindow : xsd:integer [F]</FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">releaseDate : xsd:date [F]</FONT></TD></TR></TABLE>>];
   "AITool" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e3ecfa"><TR><TD><B>AITool</B></TD></TR></TABLE>>];
+  "Benchmark" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e3ecfa"><TR><TD><B>Benchmark</B></TD></TR></TABLE>>];
+  "BenchmarkResult" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e3ecfa"><TR><TD><B>BenchmarkResult</B></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">score : xsd:decimal [F]</FONT></TD></TR></TABLE>>];
+  "Integration" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e3ecfa"><TR><TD><B>Integration</B></TD></TR></TABLE>>];
   "License" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e3ecfa"><TR><TD><B>License</B></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">openWeights : xsd:boolean [F]</FONT></TD></TR></TABLE>>];
   "PricingPlan" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e3ecfa"><TR><TD><B>PricingPlan</B></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">currency : xsd:string [F]</FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">monthlyPrice : xsd:decimal [F]</FONT></TD></TR></TABLE>>];
   "Provider" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e3ecfa"><TR><TD><B>Provider</B></TD></TR></TABLE>>];
+  "Task" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e3ecfa"><TR><TD><B>Task</B></TD></TR></TABLE>>];
   "AIModel" -> "AIModel" [label="derivedFrom [T]"];
   "AIModel" -> "Provider" [label="developedBy [F]"];
+  "BenchmarkResult" -> "AIModel" [label="evaluatedModel [F]"];
   "AIModel" -> "License" [label="hasLicense [F]"];
   "AITool" -> "PricingPlan" [label="hasPricingPlan"];
+  "AITool" -> "Integration" [label="integratesWith"];
+  "BenchmarkResult" -> "Benchmark" [label="onBenchmark [F]"];
   "AITool" -> "AIModel" [label="poweredBy"];
   "AITool" -> "Provider" [label="providedBy [F]"];
+  "AITool" -> "Task" [label="supportsTask"];
 }
