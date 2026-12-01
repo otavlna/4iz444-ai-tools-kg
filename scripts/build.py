@@ -50,6 +50,7 @@ PREFIXES = {
     str(RDFS): "rdfs:",
     "https://schema.org/": "schema:",
     "http://xmlns.com/foaf/0.1/": "foaf:",
+    "http://purl.org/dc/terms/": "dcterms:",
 }
 
 errors: list[str] = []
@@ -172,6 +173,21 @@ def statistics(onto: Graph, data: Graph) -> tuple[str, str]:
     for c, n in rows:
         classes.write(f"| `{c}` | {n} |\n")
     return summary.getvalue(), classes.getvalue()
+
+
+def sources_table(data: Graph) -> str:
+    """All source IRIs cited by dcterms:source in the data, with the number of resources
+    that cite them - generated so that the list always matches the data."""
+    DCT_SOURCE = URIRef("http://purl.org/dc/terms/source")
+    cited = defaultdict(set)
+    for s, o in data.subject_objects(DCT_SOURCE):
+        cited[str(o)].add(short(s).replace("aid:", ""))
+    out = "| Source | Cited by |\n|---|---|\n"
+    for url in sorted(cited, key=lambda u: (re.sub(r"^https?://(www\.)?", "", u))):
+        names = sorted(cited[url])
+        shown = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
+        out += f"| <{url}> | {md_escape(shown)} |\n"
+    return out
 
 
 # --------------------------------------------------------------------------- 5
@@ -370,7 +386,7 @@ KIND_NAMES = {"TABLE": "Table", "FIGURE": "Figure", "LISTING": "Listing"}
 
 
 def assemble_report(queries: dict, stats: tuple[str, str], shacl_valid: str,
-                    shacl_invalid: tuple[str, str], consistency: str) -> None:
+                    shacl_invalid: tuple[str, str], consistency: str, sources: str = "") -> None:
     """Fill placeholders of report/report.md, number captions per chapter and resolve
     cross-references. Captions and notes are emitted as [[CAPTION|..]] / [[NOTE|..]]
     paragraphs that scripts/build_docx.py turns into the caption style of the template."""
@@ -413,7 +429,8 @@ def assemble_report(queries: dict, stats: tuple[str, str], shacl_valid: str,
               .replace("{{SHACL_VALID}}", shacl_valid)
               .replace("{{SHACL_INVALID}}", table + "\n[[NOTE|Note: " +
                        re.sub(r"[*`]", "", summary) + "]]")
-              .replace("{{CONSISTENCY}}", consistency))
+              .replace("{{CONSISTENCY}}", consistency)
+              .replace("{{SOURCES}}", sources))
 
     # 2. number captions per chapter (appendices get letters A, B, ...)
     numbers: dict[str, str] = {}
@@ -511,7 +528,7 @@ def main() -> int:
     diagram(onto)
 
     log("8. Report")
-    assemble_report(queries, stats, shacl_valid, shacl_invalid, consistency)
+    assemble_report(queries, stats, shacl_valid, shacl_invalid, consistency, sources_table(data))
 
     if errors:
         log("\nERRORS:")

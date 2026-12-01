@@ -23,7 +23,7 @@ results of the models. Created as a semestral project for the course
 4IZ444 at the Prague University of Economics and Business."""@en ;
     dcterms:creator "Ota Vlna" , "Matěj Fadrhons" ;
     dcterms:created "2026-11-10"^^xsd:date ;
-    owl:versionInfo "2.1.0" ;
+    owl:versionInfo "3.0.0" ;
     vann:preferredNamespacePrefix "ait" ;
     vann:preferredNamespaceUri "https://otavlna.github.io/4iz444-ai-tools-kg/ontology#" .
 
@@ -34,6 +34,7 @@ results of the models. Created as a semestral project for the course
 dcterms:title   a owl:AnnotationProperty .
 dcterms:creator a owl:AnnotationProperty .
 dcterms:created a owl:AnnotationProperty .
+dcterms:source  a owl:AnnotationProperty .
 vann:preferredNamespacePrefix a owl:AnnotationProperty .
 vann:preferredNamespaceUri    a owl:AnnotationProperty .
 
@@ -98,7 +99,7 @@ ait:Benchmark
     a owl:Class ;
     rdfs:subClassOf schema:Dataset ;
     rdfs:label "benchmark"@en ;
-    rdfs:comment "A standardised evaluation dataset and protocol used to compare AI models, e.g. SWE-bench Verified or GPQA Diamond."@en .
+    rdfs:comment "A standardised evaluation dataset and protocol used to compare AI models, e.g. the Artificial Analysis Intelligence Index."@en .
 
 ait:BenchmarkResult
     a owl:Class ;

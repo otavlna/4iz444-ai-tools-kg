@@ -1,8 +1,8 @@
 | tool | toolProvider | externalModels | dependsOn |
 |---|---|---|---|
-| Cursor | Anysphere | 3 | Anthropic, Google, OpenAI |
-| GitHub Copilot | GitHub | 3 | Anthropic, Google, OpenAI |
+| GitHub Copilot | GitHub | 7 | Anthropic, Google, OpenAI |
+| Perplexity | Perplexity AI | 7 | Anthropic, Google, OpenAI |
+| Cursor (Grok Build) | Anysphere (part of SpaceX) | 5 | Anthropic, Google |
 | Ollama | Ollama | 3 | DeepSeek, Mistral AI, OpenAI |
-| Perplexity | Perplexity AI | 3 | Anthropic, Google, OpenAI |
 
 *4 rows.*

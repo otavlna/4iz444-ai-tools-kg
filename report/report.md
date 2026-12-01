@@ -69,8 +69,8 @@ Its typical users are:
   how open-weights models compare with closed ones and how quickly model generations follow each
   other.
 
-The knowledge graph is a manually curated snapshot of the market as of 30 September 2025; the
-reasons for this cut-off date are discussed in Section 3.2.
+The knowledge graph is a snapshot of the market as of 1 December 2026, compiled from official
+sources; every fact in it states its source (Section 3.2).
 
 ## Competency questions
 
@@ -88,9 +88,9 @@ with the string functions `STR` and `REPLACE`.
 | ID | Competency question |
 |---|---|
 | CQ1 | Which AI tools support code generation and can be used inside Visual Studio Code, who provides them and what does the cheapest paid plan cost? |
-| CQ2 | For every coding tool, which of its models scores best on SWE-bench Verified, and what does the cheapest paid plan of the tool cost? |
+| CQ2 | For every coding tool, which of its models scores best on the Artificial Analysis Intelligence Index, and what does the cheapest paid plan of the tool cost? |
 | CQ3 | Which AI tools can be used for free and run on at least one model with open weights? |
-| CQ4 | How do models with open weights compare with closed models on each benchmark? |
+| CQ4 | How do models with open weights compare with closed models on the benchmark? |
 | CQ5 | What is the average, minimum and maximum monthly price of paid plans per provider? |
 | CQ6 | Which AI tools are powered by models of a different provider than the one offering the tool? |
 | CQ7 | What is the complete lineage (all predecessors) of a given model and how far apart were the releases? |
@@ -139,7 +139,7 @@ the six datatype properties in {{REF:tab:dataprops}}.
 | `ait:Integration` | – | Platform or interface of a tool (VS Code, CLI, web app, …). |
 | `ait:PricingPlan` | `schema:Offer` | Subscription tier with a monthly price. |
 | `ait:License` | `dcterms:LicenseDocument` | Licence under which a model is available. |
-| `ait:Benchmark` | `schema:Dataset` | Standardised evaluation (SWE-bench Verified, GPQA Diamond). |
+| `ait:Benchmark` | `schema:Dataset` | Standardised evaluation (Artificial Analysis Intelligence Index). |
 | `ait:BenchmarkResult` | `mls:ModelEvaluation` | Score of one model on one benchmark (n-ary relation). |
 
 {{TABLE:tab:objprops|Object properties of the ontology}}
@@ -168,7 +168,8 @@ the six datatype properties in {{REF:tab:dataprops}}.
 | `ait:currency` | PricingPlan → `xsd:string` | functional | ISO 4217 currency code. |
 | `ait:score` | BenchmarkResult → `xsd:decimal` | functional | Score in percent (0–100). |
 
-Names of all entities are given by `rdfs:label`. Every class and property of the ontology has an
+Names of all entities are given by `rdfs:label` and the provenance of every fact by
+`dcterms:source`. Every class and property of the ontology has an
 `rdfs:label` and an `rdfs:comment`; this is checked automatically by the build script.
 
 ## Axioms and constraints
@@ -238,46 +239,53 @@ for three reasons:
   data after RDFS reasoning.
 
 Some terms are **reused directly** because their semantics fits exactly and no additional
-constraints are needed: `rdfs:label` for names, and Dublin Core and VANN for the ontology
-metadata.
+constraints are needed: `rdfs:label` for names, `dcterms:source` for the source of every fact,
+and Dublin Core and VANN for the ontology metadata.
 
 # Knowledge graph data
 
 ## Data creation
 
-The knowledge graph (file `data/ai-tools-data.ttl`) was created manually with the help of a large
-language model, based on publicly available information (vendor pricing pages, model cards and
-release announcements), and then reviewed by the authors. It covers 13 tools from 10 providers
-and 15 models. The selection covers the main segments of the market: chat assistants (ChatGPT,
-Claude, Gemini, Le Chat, DeepSeek Chat), coding tools (Claude Code, OpenAI Codex, Gemini Code
-Assist, GitHub Copilot, Cursor), an AI search engine (Perplexity), an image generator
-(Midjourney) and a tool for running models locally (Ollama). Prices are list prices with monthly
-billing, including team plans. Benchmark results are given for two benchmarks: SWE-bench
-Verified, which measures solving real software issues and is therefore the most relevant one for
-coding tools, and GPQA Diamond, which measures expert-level reasoning. The scores are mostly
-reported by the vendors themselves and were measured under different settings, so they are
-indicative and serve to compare tools, not as an authoritative leaderboard.
+The knowledge graph (file `data/ai-tools-data.ttl`) describes the market as of **1 December
+2026**. The data were researched with web search by several AI research agents (Appendix B), each
+of which had to return the URL of the page that states every value; values without a source were
+left out. The sources are official pages of the vendors (pricing pages, help centres, model cards,
+release announcements and model documentation), complemented by Wikipedia and specialised news
+sites where the vendor's page could not be opened. Every tool, model, pricing plan and benchmark
+result in the graph states its sources with `dcterms:source`, the SHACL shapes check that the
+source is present (Chapter 5), and all sources are listed in Appendix D.
+
+The graph covers 11 tools from 10 providers and 22 models. The selection covers the main segments
+of the market: chat assistants (ChatGPT, Claude, Gemini, Vibe – formerly Le Chat), coding tools
+(OpenAI Codex, Claude Code, GitHub Copilot, Cursor – now Grok Build), an AI search engine
+(Perplexity), an image generator (Midjourney) and a tool for running open models (Ollama). The
+models linked to a tool are its main current models, not every model it offers. Prices are list
+prices with monthly billing per user, including team plans.
+
+## Benchmark
+
+The original plan was to compare models on SWE-bench Verified and GPQA Diamond. During the
+research it turned out that OpenAI, Anthropic and Google no longer report these benchmarks for
+their current models, and that each vendor now reports a different set of benchmarks, so
+vendor-reported scores of current models cannot be compared. The graph therefore uses one
+**independent benchmark**, the **Artificial Analysis Intelligence Index v5.0.2** (Artificial
+Analysis, 2026). It is computed by a third party with one methodology for all models as a weighted
+average of nine evaluations (agentic tasks, coding, knowledge and reasoning) on a scale of 0–100.
+For every model the score of its best available reasoning setting is used (stated in an
+`rdfs:comment` of each result). The index is very demanding: the median of frontier models is
+44 and models outside the frontier typically score around 5, so low values do not mean that a model
+is unusable.
 
 ## Time scope of the snapshot
 
-The data describe the state of the market as of **30 September 2025**; the newest model in the
-graph is Claude Sonnet 4.5, released on 29 September 2025. Models and price changes released
-after this date (late 2025 and 2026) are deliberately not included, for the following reasons:
-
-- *Internal consistency.* Prices, model line-ups and benchmark results change every few weeks.
-  A graph that mixes facts valid at different dates would produce misleading comparisons (for
-  example a 2026 model compared with 2025 prices of its competitors). All facts in the graph
-  therefore refer to a single cut-off date.
-- *Verifiability.* The data were generated with the help of a language model whose reliable
-  knowledge ends around this period, and were reviewed against public sources. Extending the
-  graph to later releases without the same verification would risk invented values, which is
-  worse than an explicitly dated snapshot.
-- *Purpose of the work.* The goal is to practise modelling, querying and validation; the
-  structure of the graph does not depend on the snapshot.
-
-Updating the graph is straightforward: a new model is described by about six triples (see the
-example in {{REF:lst:example}}), and the SHACL shapes check that the new data are complete and
-well-formed.
+All facts refer to a single date, because prices, model line-ups and benchmark results change
+every few weeks, and a graph mixing facts valid at different dates would produce misleading
+comparisons. The market changed considerably in the year before the snapshot: Cursor was acquired
+by SpaceX and is being rebranded as Grok Build, Le Chat was renamed Vibe, and Google is retiring
+Gemini Code Assist – this tool and DeepSeek Chat, whose underlying model no official page names,
+are therefore not included. Updating the graph is straightforward: a new model is described by
+about seven triples (see the example in {{REF:lst:example}}), and the SHACL shapes check that the
+new data are complete, well-formed and sourced.
 
 ## Statistics
 
@@ -294,31 +302,34 @@ in the data.
 {{STATS_CLASSES}}
 
 {{REF:lst:example}} shows an example of the data – a tool, one of its models and a benchmark
-result of the model.
+result of the model, each with its sources.
 
 {{LISTING:lst:example|Example triples of the knowledge graph (Turtle)}}
 
 ```turtle
-aid:GitHubCopilot a ait:AITool ;
-    rdfs:label "GitHub Copilot" ;
-    ait:providedBy aid:GitHub ;
-    ait:poweredBy aid:GPT5 , aid:ClaudeSonnet45 , aid:Gemini25Pro ;
+aid:ClaudeCode a ait:AITool ;
+    rdfs:label "Claude Code" ;
+    ait:providedBy aid:Anthropic ;
+    ait:poweredBy aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 ;
     ait:supportsTask aid:CodeGeneration ;
-    ait:integratesWith aid:VSCode , aid:JetBrains , aid:CLI ;
-    ait:hasPricingPlan aid:CopilotFree , aid:CopilotPro , aid:CopilotProPlus , aid:CopilotBusiness .
+    ait:integratesWith aid:CLI , aid:VSCode , aid:JetBrains , aid:DesktopApp , aid:WebApp ;
+    ait:hasPricingPlan aid:ClaudePro , aid:ClaudeMax , aid:ClaudeUltra , aid:ClaudeTeam ;
+    dcterms:source <https://code.claude.com/docs/en/overview> , <https://claude.com/pricing> .
 
-aid:ClaudeSonnet45 a ait:AIModel ;
-    rdfs:label "Claude Sonnet 4.5" ;
+aid:ClaudeOpus55 a ait:AIModel ;
+    rdfs:label "Claude Opus 5.5" ;
     ait:developedBy aid:Anthropic ;
-    ait:releaseDate "2025-09-29"^^xsd:date ;
-    ait:contextWindow 200000 ;
+    ait:releaseDate "2026-09-22"^^xsd:date ;
+    ait:contextWindow 1000000 ;
     ait:hasLicense aid:Proprietary ;
-    ait:derivedFrom aid:ClaudeSonnet4 .
+    ait:derivedFrom aid:ClaudeOpus5 ;
+    dcterms:source <https://platform.claude.com/docs/en/models/opus-5-5/overview> .
 
-aid:R_SWE_ClaudeSonnet45 a ait:BenchmarkResult ;
-    ait:evaluatedModel aid:ClaudeSonnet45 ;
-    ait:onBenchmark aid:SWEbenchVerified ;
-    ait:score 77.2 .
+aid:R_AA_ClaudeOpus55 a ait:BenchmarkResult ;
+    ait:evaluatedModel aid:ClaudeOpus55 ;
+    ait:onBenchmark aid:AAIntelligenceIndex ;
+    ait:score 59.12 ;
+    dcterms:source <https://artificialanalysis.ai/models/claude-opus-5-5> .
 ```
 
 A second file, `data/ai-tools-data-invalid.ttl`, contains five intentionally broken resources
@@ -352,14 +363,15 @@ is found with `MIN`.
 {{RESULT:cq01}}
 
 Four tools satisfy both conditions ({{REF:tab:cq01}}). GitHub Copilot is the cheapest entry
-point at 10 USD per month, the others start at about 20 USD. Cursor is not listed because it is
-a stand-alone editor (a desktop application) rather than a VS Code extension; chat assistants
-such as ChatGPT generate code but do not integrate into the IDE.
+point at 10 USD per month, followed by Vibe at 14.99 USD; OpenAI Codex and Claude Code start at
+20 USD. Cursor is not listed because it is a stand-alone editor (a desktop application) rather
+than a VS Code extension; chat assistants such as ChatGPT generate code but do not integrate into
+the IDE.
 
 ## CQ2: Price and performance of coding tools
 
 The query ({{REF:lst:cq02}}) has two aggregating sub-queries. The first finds, for every tool that
-supports code generation, the best SWE-bench Verified score among its models (`MAX`); the outer
+supports code generation, the best Intelligence Index score among its models (`MAX`); the outer
 query joins it back to the results to find which model reaches the score. The second, inside
 `OPTIONAL`, finds the cheapest paid plan (`MIN`); it is empty for tools that are available only
 for free.
@@ -368,14 +380,16 @@ for free.
 
 {{RESULT:cq02}}
 
-GitHub Copilot offers the best price/performance ratio ({{REF:tab:cq02}}): for 10 USD it gives
-access to Claude Sonnet 4.5, the best-scoring model in the graph, for which Claude, Claude Code
-and Cursor charge 20 USD. The tools of OpenAI reach almost the same level with GPT-5, while the
-Gemini tools are about 13 points behind. Ollama and DeepSeek Chat cost nothing, but their best
-models score clearly lower, and Ollama requires hardware able to run them locally. Le Chat does
-not appear because the graph contains no SWE-bench results of Mistral models. The comparison
-ignores usage limits: the cheapest plans often allow only a limited number of requests to the
-best model.
+GitHub Copilot, Claude, Claude Code and Cursor all offer Claude Fable 5.2, the best-scoring model
+in the graph ({{REF:tab:cq02}}), and GitHub Copilot has the lowest entry price (10 USD). The
+comparison has an important limitation: the graph does not model which models are available in
+which plan, and the cheapest plans often do not include the best model or limit its use – for
+example, GitHub Copilot gives access to all models only from the Pro+ plan (39 USD), and Gemini 4
+Neon requires Google AI Pro (19.99 USD) rather than the cheapest paid plan Google AI Plus. The
+query therefore answers "what is the lowest price at which the tool can be paid for", and the
+user has to check the plan of the chosen model. ChatGPT uses GPT-6 Sol by default, which scores
+clearly lower than the newest GPT-6.2 models in Codex; Ollama and Vibe run open-weights models,
+which are far behind on this index (see CQ4).
 
 ## CQ3: Free tools running on open-weights models
 
@@ -388,27 +402,29 @@ lists them alphabetically.
 
 {{RESULT:cq03}}
 
-Three tools can be used free of charge with an open-weights model ({{REF:tab:cq03}}). Ollama
-stands out because it runs open models from three different providers locally on the user's
-hardware – including gpt-oss-120b, which shows that even OpenAI publishes open weights. DeepSeek
-Chat runs only on MIT-licensed models, while Le Chat combines the open Mistral Small 3.1 with the
-proprietary Mistral Medium 3.
+Two tools can be used free of charge with open-weights models ({{REF:tab:cq03}}). Ollama runs
+open models of three different providers – gpt-oss-120b, which shows that even OpenAI publishes
+open weights, Mistral Medium 3.5 and DeepSeek-V4.1-Flash (the last one only through Ollama's
+cloud). Vibe, the assistant of Mistral AI, now runs only on models whose weights Mistral
+publishes, Mistral Medium 3.5 and Mistral Large 4.
 
 ## CQ4: Open-weights versus closed models
 
 The score of each result is linked to the openness of the model's licence through the property
 path `ait:evaluatedModel/ait:hasLicense/ait:openWeights` ({{REF:lst:cq04}}); the results are
-grouped by benchmark and openness and aggregated with `COUNT`, `AVG` and `MAX`.
+grouped by benchmark and openness and aggregated with `COUNT`, `AVG` and `MAX`. Grouping by
+benchmark keeps the query correct when further benchmarks are added to the graph.
 
 {{QUERY:cq04}}
 
 {{RESULT:cq04}}
 
-Closed models lead on both benchmarks ({{REF:tab:cq04}}) – by about 7 points on average on GPQA
-Diamond and by 12 points on SWE-bench Verified. The gap is smaller than the averages suggest: the
-best open model, gpt-oss-120b, scores 80.1 on GPQA Diamond, more than the closed Claude 3.7 Sonnet
-(78.2), and the closed average includes older models such as Claude 3.5 Sonnet. With only two
-open models with results, the comparison is indicative.
+Closed models are far ahead on the Intelligence Index ({{REF:tab:cq04}}): their average is
+55.9 points, more than three times the average of open-weights models (16.7). The best open model,
+DeepSeek-V4.1-Flash (32.40), scores below all closed frontier models in the graph. The gap is
+much larger than a year earlier, when open models were close to closed ones on older benchmarks
+such as MMLU; the current index rewards long agentic tasks, in which the frontier closed models
+excel. With four open models the comparison is indicative.
 
 ## CQ5: Average price of paid plans per provider
 
@@ -421,11 +437,12 @@ average to two decimal places.
 
 {{RESULT:cq05}}
 
-The averages in {{REF:tab:cq05}} are dominated by premium tiers: Perplexity, Google, Anysphere
-(Cursor) and OpenAI each have a tier for 200–250 USD, whereas the entry-level paid tier costs
-almost universally 20 USD. GitHub has the lowest average price of paid plans (22.67 USD) and
-shares the cheapest entry tier (10 USD) with Midjourney. Le Chat is priced in EUR, which is why the
-currency is part of the grouping – averaging prices in different currencies would be meaningless.
+The averages in {{REF:tab:cq05}} are dominated by premium tiers: OpenAI has the highest average
+(169 USD) because of its three Pro tiers of up to 500 USD, and Perplexity, Anthropic and Anysphere
+(Cursor) each have a tier for 200 USD. The entry-level paid tier costs almost universally 20 USD;
+cheaper entry points are offered only by Google (Google AI Plus, 4.99 USD), GitHub and Midjourney
+(10 USD) and Mistral (14.99 USD). Prices in different currencies would never be averaged together,
+because the currency is part of the grouping.
 
 ## CQ6: Tools built on models of other providers
 
@@ -437,10 +454,11 @@ tool differs from the developer of the model. The external models are counted wi
 
 {{RESULT:cq06}}
 
-Four tools have no in-house models at all ({{REF:tab:cq06}}). GitHub Copilot, Cursor and
-Perplexity all depend on the same three labs (OpenAI, Anthropic, Google), which illustrates how
-concentrated the model layer of the market is – these tools compete on the product, not on the
-model. Ollama also depends on three providers, but all of them publish open weights.
+Four tools have no in-house models at all ({{REF:tab:cq06}}). GitHub Copilot and Perplexity
+depend on the same three labs (OpenAI, Anthropic, Google), which illustrates how concentrated the
+model layer of the market is – these tools compete on the product, not on the model. Cursor no
+longer offers OpenAI models among its main models since it became part of SpaceX, and Ollama
+depends on three providers that publish open weights.
 
 ## CQ7: Model lineage
 
@@ -453,24 +471,26 @@ and cast to an integer.
 
 {{RESULT:cq07}}
 
-The data assert only the direct predecessors (Sonnet 4.5 → Sonnet 4 → 3.7 Sonnet → 3.5 Sonnet),
-but the property path returns the whole chain ({{REF:tab:cq07}}). The intervals between
-consecutive Claude Sonnet releases were 249, 87 and 130 days, and DeepSeek-R1 followed DeepSeek-V3
-after only 25 days. Two short lineages are not enough to generalise about release cycles – the
-query shows how such an analysis can be done once the graph contains more model generations.
+The data assert only the direct predecessors (for example Opus 5.5 → Opus 5 → Opus 4.8 →
+Opus 4.7 → Opus 4.6), but the property path returns the whole chain ({{REF:tab:cq07}}). Both
+lineages show how fast the market moves: four consecutive releases followed each other within
+about seven months, with intervals of 42–70 days in the Claude Opus line and 7–77 days in the
+GPT Sol line.
 
 # SHACL validation
 
 The shapes (Knublauch & Kontokostas, 2017) are stored in `shacl/shapes.ttl` and were validated
 with pySHACL. There are four node shapes S1–S4, one for each class that carries the data the
-queries depend on: tools, models, pricing plans and benchmark results. Shape S2 combines core
-constraints with a SPARQL-based constraint.
+queries depend on: tools, models, pricing plans and benchmark results. All four require the
+source of the data (`dcterms:source`), and shape S2 combines core constraints with a SPARQL-based
+constraint.
 
 ## S1 AIToolShape
 
 Every tool has a name of type `xsd:string`, exactly one provider (`sh:minCount 1` and
-`sh:maxCount 1`, value of class `ait:Provider`), and at least one model, task, integration and
-pricing plan of the right class ({{REF:lst:AIToolShape}}). Without these values a tool would
+`sh:maxCount 1`, value of class `ait:Provider`), at least one model, task, integration and
+pricing plan of the right class, and at least one source given as an IRI (`sh:nodeKind sh:IRI`)
+({{REF:lst:AIToolShape}}). Without these values a tool would
 silently disappear from the results of the selection questions CQ1–CQ3.
 
 {{SHAPE:AIToolShape}}
@@ -478,7 +498,7 @@ silently disappear from the results of the selection questions CQ1–CQ3.
 ## S2 AIModelShape
 
 Every model has exactly one developer, exactly one release date of type `xsd:date` and exactly one
-licence. The context window is optional, because image generation models do not have one, but
+licence, and at least one source. The context window is optional, because image generation models do not have one, but
 when present it must be a single positive integer (`sh:minExclusive 0`). In addition, a model
 cannot have been released before a model it is derived from. This temporal rule compares values
 of two different nodes and cannot be expressed with core SHACL constraints, so a
@@ -490,15 +510,16 @@ of two different nodes and cannot be expressed with core SHACL constraints, so a
 ## S3 PricingPlanShape
 
 Every plan has exactly one non-negative decimal price, and the currency must be one of the
-supported codes, expressed with `sh:in ("USD" "EUR")` ({{REF:lst:PricingPlanShape}}).
+supported codes, expressed with `sh:in ("USD" "EUR")`; the source of the price is required
+({{REF:lst:PricingPlanShape}}).
 
 {{SHAPE:PricingPlanShape}}
 
 ## S4 BenchmarkResultShape
 
 Every result refers to exactly one model and one benchmark and has exactly one decimal score in
-the interval [0, 100], expressed with `sh:minInclusive` and `sh:maxInclusive`
-({{REF:lst:BenchmarkResultShape}}).
+the interval [0, 100], expressed with `sh:minInclusive` and `sh:maxInclusive`, and states its
+source ({{REF:lst:BenchmarkResultShape}}).
 
 {{SHAPE:BenchmarkResultShape}}
 
@@ -509,10 +530,11 @@ The valid knowledge graph (`data/ai-tools-data.ttl`) conforms to all shapes:
 
 To test the shapes, the knowledge graph was validated together with the file
 `data/ai-tools-data-invalid.ttl`. It contains five broken resources: a tool without a provider,
-task, integration and pricing plan that is "powered by" a provider instead of a model, a model
-with a string release date, a negative context window and no licence, a model released before the
-model it is derived from, a plan with a negative price in an unsupported currency (CZK), and a
-benchmark result with a score of 112.5 and no benchmark. The violations found are listed in
+task, integration, pricing plan and source that is "powered by" a provider instead of a model, a
+model with a string release date, a negative context window, no licence and no source, a model
+released before the model it is derived from, a plan with a negative price in an unsupported
+currency (CZK) whose source is a string instead of an IRI, and a benchmark result with a score of
+112.5 and no benchmark. The violations found are listed in
 {{REF:tab:shacl}}.
 
 {{TABLE:tab:shacl|SHACL violations found in the intentionally invalid data}}
@@ -527,25 +549,28 @@ strict for the real data.
 
 The goal of the work – to design and build a knowledge graph of AI tools that answers practical
 selection and market-analysis questions – was achieved. We designed an ontology with 9 classes,
-16 properties and OWL axioms, populated it with a knowledge graph of about 500 triples, answered
-seven competency questions in SPARQL and validated the data with four SHACL shapes.
+16 properties and OWL axioms, populated it with a knowledge graph of about 730 triples describing
+the market as of 1 December 2026, in which every fact states its source, answered seven
+competency questions in SPARQL and validated the data with four SHACL shapes.
 
 The most valuable modelling decisions were the separation of tools from models and the modelling
-of benchmark results and pricing plans as separate nodes. Together they answer the question a
-user actually asks when choosing a tool – what it costs and how good the model behind it is
-(CQ2). The queries showed, for example, that GitHub Copilot gives access to the best-scoring model
-for half the price of the other tools, and that third-party tools such as GitHub Copilot, Cursor
-and Perplexity rely on the models of the same three providers.
+of benchmark results and pricing plans as separate nodes. Together they answer the question a user
+actually asks when choosing a tool – what it costs and how good the model behind it is (CQ2). The
+queries showed, for example, that the best-scoring model is available in four different tools,
+that third-party tools such as GitHub Copilot and Perplexity rely on the models of the same three
+providers, and that open-weights models are far behind the closed frontier models on the current
+independent benchmark.
 
-**Limitations.** The data are a manually created snapshot as of 30 September 2025 and will age
-quickly; benchmark scores are mostly vendor-reported under different settings, usage limits of
-the plans are not modelled, and some conclusions (for example about release intervals in CQ7)
-are based on only a few data points.
+**Limitations.** The graph is a snapshot and will age quickly; it links each tool only to its main
+models and does not model which models are available in which plan or the usage limits of the
+plans; the benchmark scores use the best available reasoning setting of each model; and a few
+prices (Perplexity Pro, Midjourney) come from secondary sources, because the official pages could
+not be opened automatically.
 
 **Future work.** A natural next step would be to populate the graph automatically from
-structured sources (for example Hugging Face model cards, Wikidata and public leaderboards) using
-YARRRML or RML mappings, to track prices and benchmark results over time and to model the usage
-limits of the plans.
+structured sources (vendor pricing pages, Artificial Analysis, Hugging Face model cards and
+Wikidata) using YARRRML or RML mappings, to track prices and scores over time, and to model the
+models available in each plan.
 
 # References {-}
 
@@ -556,6 +581,8 @@ DCMI Usage Board. (2020). *DCMI metadata terms*. Dublin Core Metadata Initiative
 Grüninger, M., & Fox, M. S. (1995). Methodology for the design and evaluation of ontologies. In *Proceedings of the Workshop on Basic Ontological Issues in Knowledge Sharing, IJCAI-95*. Montreal, Canada.
 
 Guha, R. V., Brickley, D., & Macbeth, S. (2016). Schema.org: Evolution of structured data on the web. *Communications of the ACM, 59*(2), 44–51. https://doi.org/10.1145/2844544
+
+Artificial Analysis. (2026). *Intelligence benchmarking methodology* (Intelligence Index v5.0.2). Retrieved December 1, 2026, from https://artificialanalysis.ai/methodology/intelligence-benchmarking
 
 Harris, S., & Seaborne, A. (Eds.). (2013). *SPARQL 1.1 query language* (W3C Recommendation). World Wide Web Consortium. https://www.w3.org/TR/sparql11-query/
 
@@ -607,8 +634,8 @@ declaration at the beginning of the document.
 | Part of the work | Tool | How the tool was used | Our own contribution |
 |---|---|---|---|
 | Choice of domain and core classes | – | – | Domain and initial list of classes proposed by Matěj Fadrhons. |
-| Ontology | Claude Code (Anthropic) | Drafting classes, properties, axioms and documentation from our list of classes. | Review of the design decisions. |
-| Data | Claude Code (Anthropic) | Generating the instance data from public information about tools, models, prices and benchmarks. | Review of the data, decision on the snapshot date. |
+| Ontology | Claude Code (Anthropic) | Proposing several alternative versions of the ontology over multiple iterations; drafting classes, properties, axioms and documentation. | Joint design by both authors: iterative prompting, evaluation of the alternative versions and choice of the final ontology. |
+| Data | Claude Code (Anthropic) | Research of the current data with web search (several research agents), each value with the URL of its source; conversion into Turtle. | Decision on the scope and the snapshot date, choice of the independent benchmark, review of the data and the sources. |
 | SPARQL queries and SHACL shapes | Claude Code (Anthropic) | Drafting the queries for the competency questions and the shapes. | Review of the competency questions and of the query results. |
 | Build scripts | Claude Code (Anthropic) | Generating the source code of the build pipeline. | Running and checking the pipeline. |
 | Text of the report | Claude Code (Anthropic) | Drafting and language editing of the text. | Review and corrections of the text. |
@@ -622,5 +649,15 @@ The contribution of the individual team members is summarised in {{REF:tab:team}
 
 | Team member | Contribution |
 |---|---|
-| Ota Vlna | Coordination of the work; generation and review of the ontology, data, queries and shapes; repository and build pipeline; text of the report. |
-| Matěj Fadrhons | Choice of the domain and of the core classes; review of the report and the data. |
+| Ota Vlna | Coordination of the work; joint design of the ontology with Matěj Fadrhons (with Claude Code); generation and review of the data, queries and shapes; repository and build pipeline; text of the report. |
+| Matěj Fadrhons | Choice of the domain and of the core classes; joint design of the ontology with Ota Vlna (with Claude Code); preparation of the presentation; review of the report and the data. |
+
+## Sources of the data
+
+{{REF:tab:sources}} lists all pages cited by `dcterms:source` in the knowledge graph, with the
+resources that cite them. All pages were accessed on 1 December 2026. The table is generated from
+the data by the build script.
+
+{{TABLE:tab:sources|Sources of the data}}
+
+{{SOURCES}}

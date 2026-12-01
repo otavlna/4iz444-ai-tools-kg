@@ -1,8 +1,6 @@
 | benchmark | openWeights | models | avgScore | bestScore |
 |---|---|---|---|---|
-| GPQA Diamond | false | 5 | 82.9 | 86.4 |
-| GPQA Diamond | true | 2 | 75.8 | 80.1 |
-| SWE-bench Verified | false | 7 | 67.8 | 77.2 |
-| SWE-bench Verified | true | 2 | 55.8 | 62.4 |
+| Artificial Analysis Intelligence Index v5.0.2 | false | 10 | 55.9 | 64.77 |
+| Artificial Analysis Intelligence Index v5.0.2 | true | 4 | 16.7 | 32.40 |
 
-*4 rows.*
+*2 rows.*

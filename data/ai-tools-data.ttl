@@ -2,10 +2,11 @@
 @prefix aid:     <https://otavlna.github.io/4iz444-ai-tools-kg/data/> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
 
-# Knowledge graph of the AI Tools Catalogue - snapshot as of 30 September 2025.
-# Prices are list prices with monthly billing. Benchmark scores are mostly
-# vendor-reported and serve as an indicative comparison.
+# Knowledge graph of the AI Tools Catalogue - snapshot as of 1 December 2026.
+# Every model, pricing plan, tool and benchmark result states the page(s) the values were
+# taken from (dcterms:source). Prices are list prices with monthly billing, per user.
 
 #################################################################
 #    Tasks and integrations
@@ -28,8 +29,14 @@ aid:JetBrains  a ait:Integration ; rdfs:label "JetBrains IDEs" .
 #################################################################
 
 aid:Proprietary a ait:License ; rdfs:label "Proprietary (closed weights)" ; ait:openWeights false .
-aid:Apache2     a ait:License ; rdfs:label "Apache License 2.0" ;           ait:openWeights true .
-aid:MIT         a ait:License ; rdfs:label "MIT License" ;                  ait:openWeights true .
+aid:Apache2     a ait:License ; rdfs:label "Apache License 2.0" ; ait:openWeights true ;
+    dcterms:source <https://huggingface.co/openai/gpt-oss-120b> .
+aid:MIT         a ait:License ; rdfs:label "MIT License" ; ait:openWeights true ;
+    dcterms:source <https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017> .
+aid:ModifiedMIT a ait:License ; rdfs:label "Modified MIT License (Mistral)" ; ait:openWeights true ;
+    dcterms:source <https://huggingface.co/mistralai/Mistral-Medium-3.5-128B> .
+aid:MistralOpenWeight a ait:License ; rdfs:label "Mistral Ecosystem Open Weight License" ; ait:openWeights true ;
+    dcterms:source <https://docs.mistral.ai/models/mistral-large-4-0> .
 
 #################################################################
 #    Providers
@@ -42,7 +49,8 @@ aid:MistralAI     a ait:Provider ; rdfs:label "Mistral AI" .
 aid:DeepSeek      a ait:Provider ; rdfs:label "DeepSeek" .
 aid:MidjourneyInc a ait:Provider ; rdfs:label "Midjourney, Inc." .
 aid:GitHub        a ait:Provider ; rdfs:label "GitHub" .
-aid:Anysphere     a ait:Provider ; rdfs:label "Anysphere" .
+aid:Anysphere     a ait:Provider ; rdfs:label "Anysphere (part of SpaceX)" ;
+    dcterms:source <https://cursor.com/blog/joining-spacex> .
 aid:PerplexityAI  a ait:Provider ; rdfs:label "Perplexity AI" .
 aid:OllamaInc     a ait:Provider ; rdfs:label "Ollama" .
 
@@ -50,278 +58,469 @@ aid:OllamaInc     a ait:Provider ; rdfs:label "Ollama" .
 #    Models
 #################################################################
 
-aid:GPT5 a ait:AIModel ;
-    rdfs:label "GPT-5" ;
+aid:GPT62Astra a ait:AIModel ;
+    rdfs:label "GPT-6.2 Astra" ;
     ait:developedBy aid:OpenAI ;
-    ait:releaseDate "2025-08-07"^^xsd:date ;
-    ait:contextWindow 400000 ;
-    ait:hasLicense aid:Proprietary .
+    ait:releaseDate "2026-11-17"^^xsd:date ;
+    ait:contextWindow 1050000 ;
+    ait:hasLicense aid:Proprietary ;
+    dcterms:source <https://openai.com/research/index/release/> , <https://developers.openai.com/api/docs/models/gpt-6.2-astra> .
+
+aid:GPT62Sol a ait:AIModel ;
+    rdfs:label "GPT-6.2 Sol" ;
+    ait:developedBy aid:OpenAI ;
+    ait:releaseDate "2026-11-17"^^xsd:date ;
+    ait:contextWindow 1050000 ;
+    ait:hasLicense aid:Proprietary ;
+    ait:derivedFrom aid:GPT61Sol ;
+    dcterms:source <https://openai.com/research/index/release/> , <https://developers.openai.com/api/docs/models/gpt-6.2-sol> , <https://openai.com/index/introducing-gpt-6-2-astra-sol/> .
+
+aid:GPT61Sol a ait:AIModel ;
+    rdfs:label "GPT-6.1 Sol" ;
+    ait:developedBy aid:OpenAI ;
+    ait:releaseDate "2026-09-29"^^xsd:date ;
+    ait:contextWindow 1050000 ;
+    ait:hasLicense aid:Proprietary ;
+    ait:derivedFrom aid:GPT6Sol ;
+    dcterms:source <https://openai.com/research/index/release/> , <https://developers.openai.com/api/docs/models/gpt-6.1-sol> , <https://openai.com/index/introducing-gpt-6-1-sol/> .
+
+aid:GPT6Sol a ait:AIModel ;
+    rdfs:label "GPT-6 Sol" ;
+    ait:developedBy aid:OpenAI ;
+    ait:releaseDate "2026-09-22"^^xsd:date ;
+    ait:contextWindow 1050000 ;
+    ait:hasLicense aid:Proprietary ;
+    ait:derivedFrom aid:GPT56Sol ;
+    dcterms:source <https://openai.com/research/index/release/> , <https://developers.openai.com/api/docs/models/gpt-6-sol> , <https://openai.com/index/introducing-gpt-6-sol-and-luna/> .
+
+aid:GPT56Sol a ait:AIModel ;
+    rdfs:label "GPT-5.6 Sol" ;
+    ait:developedBy aid:OpenAI ;
+    ait:releaseDate "2026-07-09"^^xsd:date ;
+    ait:contextWindow 1050000 ;
+    ait:hasLicense aid:Proprietary ;
+    ait:derivedFrom aid:GPT55 ;
+    dcterms:source <https://openai.com/index/gpt-5-6/> , <https://developers.openai.com/api/docs/models/gpt-5.6-sol> .
+
+aid:GPT55 a ait:AIModel ;
+    rdfs:label "GPT-5.5" ;
+    ait:developedBy aid:OpenAI ;
+    ait:releaseDate "2026-04-23"^^xsd:date ;
+    ait:contextWindow 1050000 ;
+    ait:hasLicense aid:Proprietary ;
+    dcterms:source <https://openai.com/index/introducing-gpt-5-5/> , <https://developers.openai.com/api/docs/models/gpt-5.5> .
 
 aid:GPTOSS120B a ait:AIModel ;
     rdfs:label "gpt-oss-120b" ;
     ait:developedBy aid:OpenAI ;
     ait:releaseDate "2025-08-05"^^xsd:date ;
     ait:contextWindow 131072 ;
-    ait:hasLicense aid:Apache2 .
+    ait:hasLicense aid:Apache2 ;
+    dcterms:source <https://openai.com/index/introducing-gpt-oss/> , <https://developers.openai.com/api/docs/models/gpt-oss-120b> , <https://huggingface.co/openai/gpt-oss-120b> .
 
-aid:GPTImage1 a ait:AIModel ;
-    rdfs:label "gpt-image-1" ;
+aid:GPTImage26 a ait:AIModel ;
+    rdfs:label "GPT-Image-2.6" ;
     ait:developedBy aid:OpenAI ;
-    ait:releaseDate "2025-04-23"^^xsd:date ;
-    ait:hasLicense aid:Proprietary .
-
-aid:Claude35Sonnet a ait:AIModel ;
-    rdfs:label "Claude 3.5 Sonnet" ;
-    ait:developedBy aid:Anthropic ;
-    ait:releaseDate "2024-06-20"^^xsd:date ;
-    ait:contextWindow 200000 ;
-    ait:hasLicense aid:Proprietary .
-
-aid:Claude37Sonnet a ait:AIModel ;
-    rdfs:label "Claude 3.7 Sonnet" ;
-    ait:developedBy aid:Anthropic ;
-    ait:releaseDate "2025-02-24"^^xsd:date ;
-    ait:contextWindow 200000 ;
+    ait:releaseDate "2026-11-04"^^xsd:date ;
     ait:hasLicense aid:Proprietary ;
-    ait:derivedFrom aid:Claude35Sonnet .
+    dcterms:source <https://openai.com/index/introducing-images-2-6/> , <https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst> .
 
-aid:ClaudeSonnet4 a ait:AIModel ;
-    rdfs:label "Claude Sonnet 4" ;
+aid:ClaudeFable52 a ait:AIModel ;
+    rdfs:label "Claude Fable 5.2" ;
     ait:developedBy aid:Anthropic ;
-    ait:releaseDate "2025-05-22"^^xsd:date ;
-    ait:contextWindow 200000 ;
+    ait:releaseDate "2026-11-09"^^xsd:date ;
+    ait:contextWindow 1000000 ;
     ait:hasLicense aid:Proprietary ;
-    ait:derivedFrom aid:Claude37Sonnet .
+    dcterms:source <https://platform.claude.com/docs/en/about-claude/models/overview> , <https://artificialanalysis.ai/models/claude-fable-5-2> .
 
-aid:ClaudeSonnet45 a ait:AIModel ;
-    rdfs:label "Claude Sonnet 4.5" ;
+aid:ClaudeOpus55 a ait:AIModel ;
+    rdfs:label "Claude Opus 5.5" ;
     ait:developedBy aid:Anthropic ;
-    ait:releaseDate "2025-09-29"^^xsd:date ;
-    ait:contextWindow 200000 ;
+    ait:releaseDate "2026-09-22"^^xsd:date ;
+    ait:contextWindow 1000000 ;
     ait:hasLicense aid:Proprietary ;
-    ait:derivedFrom aid:ClaudeSonnet4 .
+    ait:derivedFrom aid:ClaudeOpus5 ;
+    dcterms:source <https://platform.claude.com/docs/en/models/opus-5-5/overview> , <https://www.anthropic.com/news/claude-opus-5-5> .
 
-aid:ClaudeOpus41 a ait:AIModel ;
-    rdfs:label "Claude Opus 4.1" ;
+aid:ClaudeOpus5 a ait:AIModel ;
+    rdfs:label "Claude Opus 5" ;
     ait:developedBy aid:Anthropic ;
-    ait:releaseDate "2025-08-05"^^xsd:date ;
-    ait:contextWindow 200000 ;
-    ait:hasLicense aid:Proprietary .
+    ait:releaseDate "2026-07-24"^^xsd:date ;
+    ait:contextWindow 1000000 ;
+    ait:hasLicense aid:Proprietary ;
+    ait:derivedFrom aid:ClaudeOpus48 ;
+    dcterms:source <https://platform.claude.com/docs/en/models/opus-5/overview> , <https://www.anthropic.com/news/claude-opus-5> .
 
-aid:Gemini25Pro a ait:AIModel ;
-    rdfs:label "Gemini 2.5 Pro" ;
+aid:ClaudeOpus48 a ait:AIModel ;
+    rdfs:label "Claude Opus 4.8" ;
+    ait:developedBy aid:Anthropic ;
+    ait:releaseDate "2026-05-28"^^xsd:date ;
+    ait:contextWindow 1000000 ;
+    ait:hasLicense aid:Proprietary ;
+    ait:derivedFrom aid:ClaudeOpus47 ;
+    dcterms:source <https://platform.claude.com/docs/en/models/opus-4-8/overview> , <https://www.anthropic.com/news/claude-opus-4-8> .
+
+aid:ClaudeOpus47 a ait:AIModel ;
+    rdfs:label "Claude Opus 4.7" ;
+    ait:developedBy aid:Anthropic ;
+    ait:releaseDate "2026-04-16"^^xsd:date ;
+    ait:contextWindow 1000000 ;
+    ait:hasLicense aid:Proprietary ;
+    ait:derivedFrom aid:ClaudeOpus46 ;
+    dcterms:source <https://platform.claude.com/docs/en/models/opus-4-7/overview> , <https://www.anthropic.com/news/claude-opus-4-7> .
+
+aid:ClaudeOpus46 a ait:AIModel ;
+    rdfs:label "Claude Opus 4.6" ;
+    ait:developedBy aid:Anthropic ;
+    ait:releaseDate "2026-02-05"^^xsd:date ;
+    ait:contextWindow 1000000 ;
+    ait:hasLicense aid:Proprietary ;
+    dcterms:source <https://platform.claude.com/docs/en/models/opus-4-6/overview> .
+
+aid:ClaudeSonnet55 a ait:AIModel ;
+    rdfs:label "Claude Sonnet 5.5" ;
+    ait:developedBy aid:Anthropic ;
+    ait:releaseDate "2026-09-28"^^xsd:date ;
+    ait:contextWindow 1000000 ;
+    ait:hasLicense aid:Proprietary ;
+    dcterms:source <https://platform.claude.com/docs/en/models/sonnet-5-5/overview> .
+
+aid:Gemini4Carbon a ait:AIModel ;
+    rdfs:label "Gemini 4 Carbon" ;
     ait:developedBy aid:Google ;
-    ait:releaseDate "2025-03-25"^^xsd:date ;
-    ait:contextWindow 1048576 ;
-    ait:hasLicense aid:Proprietary .
+    ait:releaseDate "2026-11-10"^^xsd:date ;
+    ait:contextWindow 1000000 ;
+    ait:hasLicense aid:Proprietary ;
+    ait:derivedFrom aid:Gemini4Argon ;
+    dcterms:source <https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/> , <https://deepmind.google/models/model-cards/gemini-4-carbon/> .
 
-aid:Imagen4 a ait:AIModel ;
-    rdfs:label "Imagen 4" ;
+aid:Gemini4Argon a ait:AIModel ;
+    rdfs:label "Gemini 4 Argon" ;
     ait:developedBy aid:Google ;
-    ait:releaseDate "2025-05-20"^^xsd:date ;
-    ait:hasLicense aid:Proprietary .
+    ait:releaseDate "2026-10-13"^^xsd:date ;
+    ait:contextWindow 1000000 ;
+    ait:hasLicense aid:Proprietary ;
+    dcterms:source <https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/> , <https://deepmind.google/models/model-cards/gemini-4-argon/> .
 
-aid:MistralMedium3 a ait:AIModel ;
-    rdfs:label "Mistral Medium 3" ;
+aid:Gemini4Neon a ait:AIModel ;
+    rdfs:label "Gemini 4 Neon" ;
+    ait:developedBy aid:Google ;
+    ait:releaseDate "2026-11-18"^^xsd:date ;
+    ait:contextWindow 1000000 ;
+    ait:hasLicense aid:Proprietary ;
+    dcterms:source <https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/> , <https://deepmind.google/models/model-cards/gemini-4-neon/> .
+
+aid:MistralMedium35 a ait:AIModel ;
+    rdfs:label "Mistral Medium 3.5" ;
     ait:developedBy aid:MistralAI ;
-    ait:releaseDate "2025-05-07"^^xsd:date ;
-    ait:contextWindow 128000 ;
-    ait:hasLicense aid:Proprietary .
+    ait:releaseDate "2026-04-28"^^xsd:date ;
+    ait:contextWindow 256000 ;
+    ait:hasLicense aid:ModifiedMIT ;
+    dcterms:source <https://docs.mistral.ai/getting-started/changelog/> , <https://mistral.ai/news/vibe-remote-agents-mistral-medium-3-5/> , <https://huggingface.co/mistralai/Mistral-Medium-3.5-128B> .
 
-aid:MistralSmall31 a ait:AIModel ;
-    rdfs:label "Mistral Small 3.1" ;
+aid:MistralLarge4 a ait:AIModel ;
+    rdfs:label "Mistral Large 4" ;
     ait:developedBy aid:MistralAI ;
-    ait:releaseDate "2025-03-17"^^xsd:date ;
-    ait:contextWindow 128000 ;
-    ait:hasLicense aid:Apache2 .
+    ait:releaseDate "2026-10-06"^^xsd:date ;
+    ait:contextWindow 1000000 ;
+    ait:hasLicense aid:MistralOpenWeight ;
+    dcterms:source <https://mistral.ai/news/mistral-large-4/> , <https://docs.mistral.ai/models/mistral-large-4-0> .
 
-aid:DeepSeekV3 a ait:AIModel ;
-    rdfs:label "DeepSeek-V3" ;
+aid:DeepSeekV41Flash a ait:AIModel ;
+    rdfs:label "DeepSeek-V4.1-Flash-1017" ;
     ait:developedBy aid:DeepSeek ;
-    ait:releaseDate "2024-12-26"^^xsd:date ;
-    ait:contextWindow 128000 ;
-    ait:hasLicense aid:MIT .
-
-aid:DeepSeekR1 a ait:AIModel ;
-    rdfs:label "DeepSeek-R1" ;
-    ait:developedBy aid:DeepSeek ;
-    ait:releaseDate "2025-01-20"^^xsd:date ;
-    ait:contextWindow 128000 ;
+    ait:releaseDate "2026-10-17"^^xsd:date ;
+    ait:contextWindow 1000000 ;
     ait:hasLicense aid:MIT ;
-    ait:derivedFrom aid:DeepSeekV3 .
+    dcterms:source <https://en.wikipedia.org/wiki/DeepSeek> , <https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017> .
 
-aid:MidjourneyV7 a ait:AIModel ;
-    rdfs:label "Midjourney V7" ;
+aid:MidjourneyV82 a ait:AIModel ;
+    rdfs:label "Midjourney V8.2" ;
     ait:developedBy aid:MidjourneyInc ;
-    ait:releaseDate "2025-04-03"^^xsd:date ;
-    ait:hasLicense aid:Proprietary .
+    ait:releaseDate "2026-07-24"^^xsd:date ;
+    ait:hasLicense aid:Proprietary ;
+    dcterms:source <https://alphasignal.ai/news/midjourney-makes-v8-2-the-default-betting-bold-beats-fast> , <https://en.wikipedia.org/wiki/Midjourney> .
 
 #################################################################
 #    Pricing plans
 #################################################################
 
-aid:ChatGPTFree a ait:PricingPlan ; rdfs:label "ChatGPT Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" .
-aid:ChatGPTPlus a ait:PricingPlan ; rdfs:label "ChatGPT Plus" ; ait:monthlyPrice 20.00 ; ait:currency "USD" .
-aid:ChatGPTPro a ait:PricingPlan ; rdfs:label "ChatGPT Pro" ; ait:monthlyPrice 200.00 ; ait:currency "USD" .
-aid:ChatGPTTeam a ait:PricingPlan ; rdfs:label "ChatGPT Team" ; ait:monthlyPrice 30.00 ; ait:currency "USD" .
-aid:ClaudeFree a ait:PricingPlan ; rdfs:label "Claude Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" .
-aid:ClaudePro a ait:PricingPlan ; rdfs:label "Claude Pro" ; ait:monthlyPrice 20.00 ; ait:currency "USD" .
-aid:ClaudeMax a ait:PricingPlan ; rdfs:label "Claude Max 5x" ; ait:monthlyPrice 100.00 ; ait:currency "USD" .
-aid:ClaudeTeam a ait:PricingPlan ; rdfs:label "Claude Team" ; ait:monthlyPrice 30.00 ; ait:currency "USD" .
-aid:GeminiFree a ait:PricingPlan ; rdfs:label "Gemini Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" .
-aid:GoogleAIPro a ait:PricingPlan ; rdfs:label "Google AI Pro" ; ait:monthlyPrice 19.99 ; ait:currency "USD" .
-aid:GoogleAIUltra a ait:PricingPlan ; rdfs:label "Google AI Ultra" ; ait:monthlyPrice 249.99 ; ait:currency "USD" .
-aid:CodeAssistFree a ait:PricingPlan ; rdfs:label "Gemini Code Assist for individuals" ; ait:monthlyPrice 0.00 ; ait:currency "USD" .
-aid:CodeAssistStd a ait:PricingPlan ; rdfs:label "Gemini Code Assist Standard" ; ait:monthlyPrice 22.80 ; ait:currency "USD" .
-aid:CopilotFree a ait:PricingPlan ; rdfs:label "GitHub Copilot Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" .
-aid:CopilotPro a ait:PricingPlan ; rdfs:label "GitHub Copilot Pro" ; ait:monthlyPrice 10.00 ; ait:currency "USD" .
-aid:CopilotProPlus a ait:PricingPlan ; rdfs:label "GitHub Copilot Pro+" ; ait:monthlyPrice 39.00 ; ait:currency "USD" .
-aid:CopilotBusiness a ait:PricingPlan ; rdfs:label "GitHub Copilot Business" ; ait:monthlyPrice 19.00 ; ait:currency "USD" .
-aid:CursorHobby a ait:PricingPlan ; rdfs:label "Cursor Hobby" ; ait:monthlyPrice 0.00 ; ait:currency "USD" .
-aid:CursorPro a ait:PricingPlan ; rdfs:label "Cursor Pro" ; ait:monthlyPrice 20.00 ; ait:currency "USD" .
-aid:CursorUltra a ait:PricingPlan ; rdfs:label "Cursor Ultra" ; ait:monthlyPrice 200.00 ; ait:currency "USD" .
-aid:CursorTeams a ait:PricingPlan ; rdfs:label "Cursor Teams" ; ait:monthlyPrice 40.00 ; ait:currency "USD" .
-aid:MidjourneyBasic a ait:PricingPlan ; rdfs:label "Midjourney Basic" ; ait:monthlyPrice 10.00 ; ait:currency "USD" .
-aid:MidjourneyStandard a ait:PricingPlan ; rdfs:label "Midjourney Standard" ; ait:monthlyPrice 30.00 ; ait:currency "USD" .
-aid:MidjourneyPro a ait:PricingPlan ; rdfs:label "Midjourney Pro" ; ait:monthlyPrice 60.00 ; ait:currency "USD" .
-aid:MidjourneyMega a ait:PricingPlan ; rdfs:label "Midjourney Mega" ; ait:monthlyPrice 120.00 ; ait:currency "USD" .
-aid:PerplexityFree a ait:PricingPlan ; rdfs:label "Perplexity Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" .
-aid:PerplexityPro a ait:PricingPlan ; rdfs:label "Perplexity Pro" ; ait:monthlyPrice 20.00 ; ait:currency "USD" .
-aid:PerplexityMax a ait:PricingPlan ; rdfs:label "Perplexity Max" ; ait:monthlyPrice 200.00 ; ait:currency "USD" .
-aid:LeChatFree a ait:PricingPlan ; rdfs:label "Le Chat Free" ; ait:monthlyPrice 0.00 ; ait:currency "EUR" .
-aid:LeChatPro a ait:PricingPlan ; rdfs:label "Le Chat Pro" ; ait:monthlyPrice 14.99 ; ait:currency "EUR" .
-aid:DeepSeekFree a ait:PricingPlan ; rdfs:label "DeepSeek Chat (free)" ; ait:monthlyPrice 0.00 ; ait:currency "USD" .
-aid:OllamaFree a ait:PricingPlan ; rdfs:label "Ollama (local, free)" ; ait:monthlyPrice 0.00 ; ait:currency "USD" .
+aid:ChatGPTFree a ait:PricingPlan ;
+    rdfs:label "ChatGPT Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
+    dcterms:source <https://chatgpt.com/pricing> .
+aid:ChatGPTPlus a ait:PricingPlan ;
+    rdfs:label "ChatGPT Plus" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
+    dcterms:source <https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus> .
+aid:ChatGPTPro100 a ait:PricingPlan ;
+    rdfs:label "ChatGPT Pro (100)" ; ait:monthlyPrice 100.00 ; ait:currency "USD" ;
+    dcterms:source <https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro> .
+aid:ChatGPTPro200 a ait:PricingPlan ;
+    rdfs:label "ChatGPT Pro (200)" ; ait:monthlyPrice 200.00 ; ait:currency "USD" ;
+    dcterms:source <https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro> .
+aid:ChatGPTPro500 a ait:PricingPlan ;
+    rdfs:label "ChatGPT Pro (500)" ; ait:monthlyPrice 500.00 ; ait:currency "USD" ;
+    dcterms:source <https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro> .
+aid:ChatGPTBusiness a ait:PricingPlan ;
+    rdfs:label "ChatGPT Business (standard seat)" ; ait:monthlyPrice 25.00 ; ait:currency "USD" ;
+    dcterms:source <https://help.openai.com/en/articles/8792828-what-is-chatgpt-team> .
+aid:ClaudeFree a ait:PricingPlan ;
+    rdfs:label "Claude Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
+    dcterms:source <https://claude.com/pricing> .
+aid:ClaudePro a ait:PricingPlan ;
+    rdfs:label "Claude Pro" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
+    dcterms:source <https://claude.com/pricing> .
+aid:ClaudeMax a ait:PricingPlan ;
+    rdfs:label "Claude Max" ; ait:monthlyPrice 100.00 ; ait:currency "USD" ;
+    dcterms:source <https://claude.com/pricing> .
+aid:ClaudeUltra a ait:PricingPlan ;
+    rdfs:label "Claude Ultra" ; ait:monthlyPrice 200.00 ; ait:currency "USD" ;
+    dcterms:source <https://claude.com/pricing> .
+aid:ClaudeTeam a ait:PricingPlan ;
+    rdfs:label "Claude Team (standard seat)" ; ait:monthlyPrice 25.00 ; ait:currency "USD" ;
+    dcterms:source <https://claude.com/pricing> .
+aid:GeminiFree a ait:PricingPlan ;
+    rdfs:label "Gemini Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
+    dcterms:source <https://gemini.google/us/subscriptions/?hl=en> .
+aid:GoogleAIPlus a ait:PricingPlan ;
+    rdfs:label "Google AI Plus" ; ait:monthlyPrice 4.99 ; ait:currency "USD" ;
+    dcterms:source <https://gemini.google/us/subscriptions/?hl=en> .
+aid:GoogleAIPro a ait:PricingPlan ;
+    rdfs:label "Google AI Pro" ; ait:monthlyPrice 19.99 ; ait:currency "USD" ;
+    dcterms:source <https://gemini.google/us/subscriptions/?hl=en> .
+aid:GoogleAIUltra a ait:PricingPlan ;
+    rdfs:label "Google AI Ultra" ; ait:monthlyPrice 99.99 ; ait:currency "USD" ;
+    dcterms:source <https://gemini.google/us/subscriptions/?hl=en> .
+aid:CopilotFree a ait:PricingPlan ;
+    rdfs:label "GitHub Copilot Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
+aid:CopilotPro a ait:PricingPlan ;
+    rdfs:label "GitHub Copilot Pro" ; ait:monthlyPrice 10.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
+aid:CopilotProPlus a ait:PricingPlan ;
+    rdfs:label "GitHub Copilot Pro+" ; ait:monthlyPrice 39.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
+aid:CopilotMax a ait:PricingPlan ;
+    rdfs:label "GitHub Copilot Max" ; ait:monthlyPrice 100.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
+aid:CopilotBusiness a ait:PricingPlan ;
+    rdfs:label "GitHub Copilot Business" ; ait:monthlyPrice 19.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
+aid:CursorHobby a ait:PricingPlan ;
+    rdfs:label "Cursor Hobby" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
+aid:CursorPro a ait:PricingPlan ;
+    rdfs:label "Cursor Pro" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
+aid:CursorProPlus a ait:PricingPlan ;
+    rdfs:label "Cursor Pro+" ; ait:monthlyPrice 60.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
+aid:CursorUltra a ait:PricingPlan ;
+    rdfs:label "Cursor Ultra" ; ait:monthlyPrice 200.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
+aid:CursorTeams a ait:PricingPlan ;
+    rdfs:label "Cursor Teams (standard)" ; ait:monthlyPrice 40.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
+aid:PerplexityFree a ait:PricingPlan ;
+    rdfs:label "Perplexity Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
+    dcterms:source <https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you> .
+aid:PerplexityPro a ait:PricingPlan ;
+    rdfs:label "Perplexity Pro" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
+    dcterms:source <https://www.layer3labs.io/guides/perplexity-pricing> .
+aid:PerplexityMax a ait:PricingPlan ;
+    rdfs:label "Perplexity Max" ; ait:monthlyPrice 200.00 ; ait:currency "USD" ;
+    dcterms:source <https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max> .
+aid:MidjourneyBasic a ait:PricingPlan ;
+    rdfs:label "Midjourney Basic" ; ait:monthlyPrice 10.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> .
+aid:MidjourneyStandard a ait:PricingPlan ;
+    rdfs:label "Midjourney Standard" ; ait:monthlyPrice 30.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> .
+aid:MidjourneyPro a ait:PricingPlan ;
+    rdfs:label "Midjourney Pro" ; ait:monthlyPrice 60.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> .
+aid:MidjourneyMega a ait:PricingPlan ;
+    rdfs:label "Midjourney Mega" ; ait:monthlyPrice 120.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> .
+aid:VibeFree a ait:PricingPlan ;
+    rdfs:label "Vibe Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
+    dcterms:source <https://mistral.ai/pricing> .
+aid:VibePro a ait:PricingPlan ;
+    rdfs:label "Vibe Pro" ; ait:monthlyPrice 14.99 ; ait:currency "USD" ;
+    dcterms:source <https://mistral.ai/pricing> .
+aid:OllamaFree a ait:PricingPlan ;
+    rdfs:label "Ollama Free (local)" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
+    dcterms:source <https://ollama.com/pricing> .
+aid:OllamaPro a ait:PricingPlan ;
+    rdfs:label "Ollama Pro (cloud)" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
+    dcterms:source <https://ollama.com/pricing> .
+aid:OllamaMax a ait:PricingPlan ;
+    rdfs:label "Ollama Max (cloud)" ; ait:monthlyPrice 100.00 ; ait:currency "USD" ;
+    dcterms:source <https://ollama.com/pricing> .
 
 #################################################################
-#    Tools
+#    Tools (the models listed are the main models of each tool, not every model offered)
 #################################################################
 
 aid:ChatGPT a ait:AITool ;
     rdfs:label "ChatGPT" ;
     ait:providedBy aid:OpenAI ;
-    ait:poweredBy aid:GPT5 , aid:GPTImage1 ;
+    ait:poweredBy aid:GPT6Sol , aid:GPTImage26 ;
     ait:supportsTask aid:Conversation , aid:CodeGeneration , aid:ImageGeneration , aid:WebSearch ;
     ait:integratesWith aid:WebApp , aid:MobileApp , aid:DesktopApp ;
-    ait:hasPricingPlan aid:ChatGPTFree , aid:ChatGPTPlus , aid:ChatGPTPro , aid:ChatGPTTeam .
+    ait:hasPricingPlan aid:ChatGPTFree , aid:ChatGPTPlus , aid:ChatGPTPro100 , aid:ChatGPTPro200 , aid:ChatGPTPro500 , aid:ChatGPTBusiness ;
+    dcterms:source <https://chatgpt.com/pricing> , <https://help.openai.com/en/articles/6825453-chatgpt-release-notes> , <https://openai.com/index/introducing-images-2-6/> .
 
 aid:Codex a ait:AITool ;
     rdfs:label "OpenAI Codex" ;
     ait:providedBy aid:OpenAI ;
-    ait:poweredBy aid:GPT5 ;
+    ait:poweredBy aid:GPT62Astra , aid:GPT62Sol ;
     ait:supportsTask aid:CodeGeneration ;
-    ait:integratesWith aid:CLI , aid:VSCode , aid:WebApp ;
-    ait:hasPricingPlan aid:ChatGPTPlus , aid:ChatGPTPro , aid:ChatGPTTeam .
+    ait:integratesWith aid:CLI , aid:VSCode , aid:WebApp , aid:DesktopApp ;
+    ait:hasPricingPlan aid:ChatGPTFree , aid:ChatGPTPlus , aid:ChatGPTPro100 , aid:ChatGPTPro200 , aid:ChatGPTPro500 , aid:ChatGPTBusiness ;
+    dcterms:source <https://learn.chatgpt.com/docs/models> , <https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan> , <https://openai.com/codex/> .
 
 aid:Claude a ait:AITool ;
     rdfs:label "Claude" ;
     ait:providedBy aid:Anthropic ;
-    ait:poweredBy aid:ClaudeSonnet45 , aid:ClaudeOpus41 ;
+    ait:poweredBy aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 ;
     ait:supportsTask aid:Conversation , aid:CodeGeneration , aid:WebSearch ;
     ait:integratesWith aid:WebApp , aid:MobileApp , aid:DesktopApp ;
-    ait:hasPricingPlan aid:ClaudeFree , aid:ClaudePro , aid:ClaudeMax , aid:ClaudeTeam .
+    ait:hasPricingPlan aid:ClaudeFree , aid:ClaudePro , aid:ClaudeMax , aid:ClaudeUltra , aid:ClaudeTeam ;
+    dcterms:source <https://platform.claude.com/docs/en/about-claude/models/overview> , <https://claude.com/download> , <https://claude.com/pricing> .
 
 aid:ClaudeCode a ait:AITool ;
     rdfs:label "Claude Code" ;
     ait:providedBy aid:Anthropic ;
-    ait:poweredBy aid:ClaudeSonnet45 , aid:ClaudeOpus41 ;
+    ait:poweredBy aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 ;
     ait:supportsTask aid:CodeGeneration ;
-    ait:integratesWith aid:CLI , aid:VSCode , aid:JetBrains ;
-    ait:hasPricingPlan aid:ClaudePro , aid:ClaudeMax , aid:ClaudeTeam .
+    ait:integratesWith aid:CLI , aid:VSCode , aid:JetBrains , aid:DesktopApp , aid:WebApp ;
+    ait:hasPricingPlan aid:ClaudePro , aid:ClaudeMax , aid:ClaudeUltra , aid:ClaudeTeam ;
+    dcterms:source <https://platform.claude.com/docs/en/about-claude/models/overview> , <https://code.claude.com/docs/en/overview> , <https://claude.com/pricing> .
 
 aid:Gemini a ait:AITool ;
     rdfs:label "Gemini" ;
     ait:providedBy aid:Google ;
-    ait:poweredBy aid:Gemini25Pro , aid:Imagen4 ;
+    ait:poweredBy aid:Gemini4Carbon , aid:Gemini4Neon , aid:Gemini4Argon ;
     ait:supportsTask aid:Conversation , aid:CodeGeneration , aid:ImageGeneration , aid:WebSearch ;
-    ait:integratesWith aid:WebApp , aid:MobileApp ;
-    ait:hasPricingPlan aid:GeminiFree , aid:GoogleAIPro , aid:GoogleAIUltra .
-
-aid:GeminiCodeAssist a ait:AITool ;
-    rdfs:label "Gemini Code Assist" ;
-    ait:providedBy aid:Google ;
-    ait:poweredBy aid:Gemini25Pro ;
-    ait:supportsTask aid:CodeGeneration ;
-    ait:integratesWith aid:VSCode , aid:JetBrains ;
-    ait:hasPricingPlan aid:CodeAssistFree , aid:CodeAssistStd .
+    ait:integratesWith aid:WebApp , aid:MobileApp , aid:DesktopApp ;
+    ait:hasPricingPlan aid:GeminiFree , aid:GoogleAIPlus , aid:GoogleAIPro , aid:GoogleAIUltra ;
+    dcterms:source <https://gemini.google/us/subscriptions/?hl=en> , <https://blog.google/innovation-and-ai/products/gemini-app/gemini-app-now-on-mac-os/> .
 
 aid:GitHubCopilot a ait:AITool ;
     rdfs:label "GitHub Copilot" ;
     ait:providedBy aid:GitHub ;
-    ait:poweredBy aid:GPT5 , aid:ClaudeSonnet45 , aid:Gemini25Pro ;
-    ait:supportsTask aid:CodeGeneration ;
-    ait:integratesWith aid:VSCode , aid:JetBrains , aid:CLI ;
-    ait:hasPricingPlan aid:CopilotFree , aid:CopilotPro , aid:CopilotProPlus , aid:CopilotBusiness .
+    ait:poweredBy aid:GPT62Astra , aid:GPT62Sol , aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 , aid:Gemini4Carbon , aid:Gemini4Neon ;
+    ait:supportsTask aid:CodeGeneration , aid:Conversation ;
+    ait:integratesWith aid:VSCode , aid:JetBrains , aid:CLI , aid:WebApp , aid:MobileApp ;
+    ait:hasPricingPlan aid:CopilotFree , aid:CopilotPro , aid:CopilotProPlus , aid:CopilotMax , aid:CopilotBusiness ;
+    dcterms:source <https://docs.github.com/en/copilot/reference/ai-models/supported-models> , <https://docs.github.com/en/copilot/get-started/plans> .
 
 aid:Cursor a ait:AITool ;
-    rdfs:label "Cursor" ;
+    rdfs:label "Cursor (Grok Build)" ;
     ait:providedBy aid:Anysphere ;
-    ait:poweredBy aid:ClaudeSonnet45 , aid:GPT5 , aid:Gemini25Pro ;
-    ait:supportsTask aid:CodeGeneration ;
-    ait:integratesWith aid:DesktopApp , aid:CLI ;
-    ait:hasPricingPlan aid:CursorHobby , aid:CursorPro , aid:CursorUltra , aid:CursorTeams .
-
-aid:Midjourney a ait:AITool ;
-    rdfs:label "Midjourney" ;
-    ait:providedBy aid:MidjourneyInc ;
-    ait:poweredBy aid:MidjourneyV7 ;
-    ait:supportsTask aid:ImageGeneration ;
-    ait:integratesWith aid:WebApp ;
-    ait:hasPricingPlan aid:MidjourneyBasic , aid:MidjourneyStandard , aid:MidjourneyPro , aid:MidjourneyMega .
+    ait:poweredBy aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 , aid:Gemini4Carbon , aid:Gemini4Neon ;
+    ait:supportsTask aid:CodeGeneration , aid:Conversation ;
+    ait:integratesWith aid:DesktopApp , aid:CLI , aid:MobileApp ;
+    ait:hasPricingPlan aid:CursorHobby , aid:CursorPro , aid:CursorProPlus , aid:CursorUltra , aid:CursorTeams ;
+    dcterms:source <https://docs.grok.com/build/agents-window/models-and-pricing> , <https://grok.com/product/build> , <https://cursor.com/blog/joining-spacex> .
 
 aid:Perplexity a ait:AITool ;
     rdfs:label "Perplexity" ;
     ait:providedBy aid:PerplexityAI ;
-    ait:poweredBy aid:GPT5 , aid:ClaudeSonnet45 , aid:Gemini25Pro ;
+    ait:poweredBy aid:GPT62Sol , aid:GPT62Astra , aid:Gemini4Neon , aid:Gemini4Carbon , aid:ClaudeSonnet55 , aid:ClaudeOpus55 , aid:ClaudeFable52 ;
     ait:supportsTask aid:WebSearch , aid:Conversation ;
     ait:integratesWith aid:WebApp , aid:MobileApp ;
-    ait:hasPricingPlan aid:PerplexityFree , aid:PerplexityPro , aid:PerplexityMax .
+    ait:hasPricingPlan aid:PerplexityFree , aid:PerplexityPro , aid:PerplexityMax ;
+    dcterms:source <https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription> , <https://www.perplexity.ai/help-center/en/collections/18799292-subscription-plans-billing> .
 
-aid:LeChat a ait:AITool ;
-    rdfs:label "Le Chat" ;
+aid:Midjourney a ait:AITool ;
+    rdfs:label "Midjourney" ;
+    ait:providedBy aid:MidjourneyInc ;
+    ait:poweredBy aid:MidjourneyV82 ;
+    ait:supportsTask aid:ImageGeneration ;
+    ait:integratesWith aid:WebApp ;
+    ait:hasPricingPlan aid:MidjourneyBasic , aid:MidjourneyStandard , aid:MidjourneyPro , aid:MidjourneyMega ;
+    dcterms:source <https://alphasignal.ai/news/midjourney-makes-v8-2-the-default-betting-bold-beats-fast> .
+
+aid:Vibe a ait:AITool ;
+    rdfs:label "Vibe (formerly Le Chat)" ;
     ait:providedBy aid:MistralAI ;
-    ait:poweredBy aid:MistralMedium3 , aid:MistralSmall31 ;
-    ait:supportsTask aid:Conversation , aid:CodeGeneration , aid:WebSearch ;
-    ait:integratesWith aid:WebApp , aid:MobileApp ;
-    ait:hasPricingPlan aid:LeChatFree , aid:LeChatPro .
-
-aid:DeepSeekChat a ait:AITool ;
-    rdfs:label "DeepSeek Chat" ;
-    ait:providedBy aid:DeepSeek ;
-    ait:poweredBy aid:DeepSeekV3 , aid:DeepSeekR1 ;
-    ait:supportsTask aid:Conversation , aid:CodeGeneration , aid:WebSearch ;
-    ait:integratesWith aid:WebApp , aid:MobileApp ;
-    ait:hasPricingPlan aid:DeepSeekFree .
+    ait:poweredBy aid:MistralMedium35 , aid:MistralLarge4 ;
+    ait:supportsTask aid:Conversation , aid:CodeGeneration , aid:WebSearch , aid:ImageGeneration ;
+    ait:integratesWith aid:WebApp , aid:MobileApp , aid:DesktopApp , aid:CLI , aid:VSCode , aid:JetBrains ;
+    ait:hasPricingPlan aid:VibeFree , aid:VibePro ;
+    dcterms:source <https://mistral.ai/products/le-chat> , <https://mistral.ai/pricing> , <https://mistral.ai/news/vibe-remote-agents-mistral-medium-3-5/> , <https://docs.mistral.ai/getting-started/changelog/> .
 
 aid:Ollama a ait:AITool ;
     rdfs:label "Ollama" ;
     ait:providedBy aid:OllamaInc ;
-    ait:poweredBy aid:GPTOSS120B , aid:MistralSmall31 , aid:DeepSeekR1 ;
+    ait:poweredBy aid:GPTOSS120B , aid:MistralMedium35 , aid:DeepSeekV41Flash ;
     ait:supportsTask aid:Conversation , aid:CodeGeneration ;
     ait:integratesWith aid:CLI , aid:DesktopApp ;
-    ait:hasPricingPlan aid:OllamaFree .
+    ait:hasPricingPlan aid:OllamaFree , aid:OllamaPro , aid:OllamaMax ;
+    dcterms:source <https://ollama.com/library/gpt-oss> , <https://ollama.com/library/mistral-medium-3.5> , <https://ollama.com/library/deepseek-v4.1-flash> , <https://ollama.com/download> .
 
 #################################################################
-#    Benchmarks and results
+#    Benchmark and results (Artificial Analysis, retrieved 1 December 2026)
 #################################################################
 
-aid:SWEbenchVerified a ait:Benchmark ; rdfs:label "SWE-bench Verified" .
-aid:GPQADiamond      a ait:Benchmark ; rdfs:label "GPQA Diamond" .
+aid:AAIntelligenceIndex a ait:Benchmark ;
+    rdfs:label "Artificial Analysis Intelligence Index v5.0.2" ;
+    dcterms:source <https://artificialanalysis.ai/methodology/intelligence-benchmarking> .
 
-aid:R_SWE_GPT5 a ait:BenchmarkResult ; ait:evaluatedModel aid:GPT5 ; ait:onBenchmark aid:SWEbenchVerified ; ait:score 74.9 .
-aid:R_SWE_GPTOSS120B a ait:BenchmarkResult ; ait:evaluatedModel aid:GPTOSS120B ; ait:onBenchmark aid:SWEbenchVerified ; ait:score 62.4 .
-aid:R_SWE_Claude35Sonnet a ait:BenchmarkResult ; ait:evaluatedModel aid:Claude35Sonnet ; ait:onBenchmark aid:SWEbenchVerified ; ait:score 49.0 .
-aid:R_SWE_Claude37Sonnet a ait:BenchmarkResult ; ait:evaluatedModel aid:Claude37Sonnet ; ait:onBenchmark aid:SWEbenchVerified ; ait:score 62.3 .
-aid:R_SWE_ClaudeSonnet4 a ait:BenchmarkResult ; ait:evaluatedModel aid:ClaudeSonnet4 ; ait:onBenchmark aid:SWEbenchVerified ; ait:score 72.7 .
-aid:R_SWE_ClaudeOpus41 a ait:BenchmarkResult ; ait:evaluatedModel aid:ClaudeOpus41 ; ait:onBenchmark aid:SWEbenchVerified ; ait:score 74.5 .
-aid:R_SWE_ClaudeSonnet45 a ait:BenchmarkResult ; ait:evaluatedModel aid:ClaudeSonnet45 ; ait:onBenchmark aid:SWEbenchVerified ; ait:score 77.2 .
-aid:R_SWE_Gemini25Pro a ait:BenchmarkResult ; ait:evaluatedModel aid:Gemini25Pro ; ait:onBenchmark aid:SWEbenchVerified ; ait:score 63.8 .
-aid:R_SWE_DeepSeekR1 a ait:BenchmarkResult ; ait:evaluatedModel aid:DeepSeekR1 ; ait:onBenchmark aid:SWEbenchVerified ; ait:score 49.2 .
-
-aid:R_GPQA_GPT5 a ait:BenchmarkResult ; ait:evaluatedModel aid:GPT5 ; ait:onBenchmark aid:GPQADiamond ; ait:score 85.7 .
-aid:R_GPQA_GPTOSS120B a ait:BenchmarkResult ; ait:evaluatedModel aid:GPTOSS120B ; ait:onBenchmark aid:GPQADiamond ; ait:score 80.1 .
-aid:R_GPQA_Claude37Sonnet a ait:BenchmarkResult ; ait:evaluatedModel aid:Claude37Sonnet ; ait:onBenchmark aid:GPQADiamond ; ait:score 78.2 .
-aid:R_GPQA_ClaudeOpus41 a ait:BenchmarkResult ; ait:evaluatedModel aid:ClaudeOpus41 ; ait:onBenchmark aid:GPQADiamond ; ait:score 80.9 .
-aid:R_GPQA_ClaudeSonnet45 a ait:BenchmarkResult ; ait:evaluatedModel aid:ClaudeSonnet45 ; ait:onBenchmark aid:GPQADiamond ; ait:score 83.4 .
-aid:R_GPQA_Gemini25Pro a ait:BenchmarkResult ; ait:evaluatedModel aid:Gemini25Pro ; ait:onBenchmark aid:GPQADiamond ; ait:score 86.4 .
-aid:R_GPQA_DeepSeekR1 a ait:BenchmarkResult ; ait:evaluatedModel aid:DeepSeekR1 ; ait:onBenchmark aid:GPQADiamond ; ait:score 71.5 .
+aid:R_AA_GPT62Astra a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: Max." ;
+    ait:evaluatedModel aid:GPT62Astra ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 62.19 ;
+    dcterms:source <https://artificialanalysis.ai/models/gpt-6-2-astra> .
+aid:R_AA_GPT62Sol a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: Max." ;
+    ait:evaluatedModel aid:GPT62Sol ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 57.26 ;
+    dcterms:source <https://artificialanalysis.ai/models/gpt-6-2-sol> .
+aid:R_AA_GPT6Sol a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: Max." ;
+    ait:evaluatedModel aid:GPT6Sol ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 44.10 ;
+    dcterms:source <https://artificialanalysis.ai/models/gpt-6-sol> .
+aid:R_AA_GPTOSS120B a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: High." ;
+    ait:evaluatedModel aid:GPTOSS120B ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 3.82 ;
+    dcterms:source <https://artificialanalysis.ai/models/gpt-oss-120b> .
+aid:R_AA_ClaudeFable52 a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: Max." ;
+    ait:evaluatedModel aid:ClaudeFable52 ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 64.77 ;
+    dcterms:source <https://artificialanalysis.ai/models/claude-fable-5-2> .
+aid:R_AA_ClaudeOpus55 a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: Max." ;
+    ait:evaluatedModel aid:ClaudeOpus55 ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 59.12 ;
+    dcterms:source <https://artificialanalysis.ai/models/claude-opus-5-5> .
+aid:R_AA_ClaudeSonnet55 a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: Max." ;
+    ait:evaluatedModel aid:ClaudeSonnet55 ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 54.73 ;
+    dcterms:source <https://artificialanalysis.ai/models/claude-sonnet-5-5> .
+aid:R_AA_ClaudeOpus5 a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: Max." ;
+    ait:evaluatedModel aid:ClaudeOpus5 ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 44.16 ;
+    dcterms:source <https://artificialanalysis.ai/models/claude-opus-5> .
+aid:R_AA_Gemini4Carbon a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: High." ;
+    ait:evaluatedModel aid:Gemini4Carbon ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 60.13 ;
+    dcterms:source <https://artificialanalysis.ai/models/gemini-4-carbon> .
+aid:R_AA_Gemini4Argon a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: High." ;
+    ait:evaluatedModel aid:Gemini4Argon ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 50.51 ;
+    dcterms:source <https://artificialanalysis.ai/models/gemini-4-argon> .
+aid:R_AA_Gemini4Neon a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: Xhigh." ;
+    ait:evaluatedModel aid:Gemini4Neon ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 61.55 ;
+    dcterms:source <https://artificialanalysis.ai/models/gemini-4-neon> .
+aid:R_AA_MistralMedium35 a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: single setting." ;
+    ait:evaluatedModel aid:MistralMedium35 ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 4.65 ;
+    dcterms:source <https://artificialanalysis.ai/models/mistral-medium-3-5> .
+aid:R_AA_MistralLarge4 a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: High." ;
+    ait:evaluatedModel aid:MistralLarge4 ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 26.12 ;
+    dcterms:source <https://artificialanalysis.ai/models/mistral-large-4> .
+aid:R_AA_DeepSeekV41Flash a ait:BenchmarkResult ;
+    rdfs:comment "Best available reasoning setting: Max." ;
+    ait:evaluatedModel aid:DeepSeekV41Flash ; ait:onBenchmark aid:AAIntelligenceIndex ; ait:score 32.40 ;
+    dcterms:source <https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017> .

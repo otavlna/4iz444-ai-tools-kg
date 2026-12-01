@@ -4,6 +4,7 @@
 @prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix owl:    <http://www.w3.org/2002/07/owl#> .
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
 
 # Prefix declarations used by the SPARQL-based constraint
 aish:
@@ -12,7 +13,7 @@ aish:
 
 #################################################################
 # S1  Every AI tool has a name, exactly one provider, at least one
-#     model, task, integration and pricing plan.
+#     model, task, integration and pricing plan, and states its source.
 #################################################################
 aish:AIToolShape
     a sh:NodeShape ;
@@ -47,11 +48,16 @@ aish:AIToolShape
         sh:minCount 1 ;
         sh:class ait:PricingPlan ;
         sh:message "An AI tool must have at least one pricing plan." ;
+    ] , [
+        sh:path dcterms:source ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An AI tool must state at least one source (dcterms:source) as an IRI." ;
     ] .
 
 #################################################################
 # S2  Every AI model has one developer, one release date (xsd:date),
-#     one licence and - if stated - a positive context window, and it
+#     one licence, a source and - if stated - a positive context window, and it
 #     cannot be released before a model it is derived from (SPARQL).
 #################################################################
 aish:AIModelShape
@@ -78,6 +84,11 @@ aish:AIModelShape
         sh:datatype xsd:integer ;
         sh:minExclusive 0 ;
         sh:message "The context window must be a single positive integer (number of tokens)." ;
+    ] , [
+        sh:path dcterms:source ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An AI model must state at least one source (dcterms:source) as an IRI." ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -96,7 +107,7 @@ aish:AIModelShape
 
 #################################################################
 # S3  Every pricing plan has exactly one non-negative decimal price
-#     in one of the supported currencies.
+#     in one of the supported currencies, and states its source.
 #################################################################
 aish:PricingPlanShape
     a sh:NodeShape ;
@@ -112,11 +123,16 @@ aish:PricingPlanShape
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:in ( "USD" "EUR" ) ;
         sh:message "The currency must be one of the supported ISO 4217 codes: USD, EUR." ;
+    ] , [
+        sh:path dcterms:source ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A pricing plan must state at least one source (dcterms:source) as an IRI." ;
     ] .
 
 #################################################################
 # S4  Every benchmark result links exactly one model and one benchmark
-#     and has exactly one score between 0 and 100.
+#     and has exactly one score between 0 and 100, and states its source.
 #################################################################
 aish:BenchmarkResultShape
     a sh:NodeShape ;
@@ -137,4 +153,9 @@ aish:BenchmarkResultShape
         sh:datatype xsd:decimal ;
         sh:minInclusive 0 ; sh:maxInclusive 100 ;
         sh:message "A benchmark score must be a single decimal between 0 and 100." ;
+    ] , [
+        sh:path dcterms:source ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A benchmark result must state at least one source (dcterms:source) as an IRI." ;
     ] .

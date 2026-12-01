@@ -2,17 +2,18 @@
 @prefix aid:     <https://otavlna.github.io/4iz444-ai-tools-kg/data/> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
 
 # Intentionally invalid data used to test the SHACL shapes (validated together with
 # ai-tools-data.ttl). Every resource breaks one or more constraints.
 
 # S1: no provider, "powered by" a provider instead of a model, no task, no integration,
-#     no pricing plan
+#     no pricing plan, no source
 aid:BadTool a ait:AITool ;
     rdfs:label "Broken tool" ;
     ait:poweredBy aid:OpenAI .
 
-# S2: release date as a plain string, negative context window, no licence
+# S2: release date as a plain string, negative context window, no licence, no source
 aid:BadModel a ait:AIModel ;
     rdfs:label "Broken model" ;
     ait:developedBy aid:Anthropic ;
@@ -26,15 +27,18 @@ aid:BadModel_TimeTravel a ait:AIModel ;
     ait:releaseDate "2024-01-01"^^xsd:date ;
     ait:contextWindow 200000 ;
     ait:hasLicense aid:Proprietary ;
-    ait:derivedFrom aid:ClaudeSonnet45 .
+    ait:derivedFrom aid:ClaudeOpus55 ;
+    dcterms:source <https://example.org/time-travel> .
 
-# S3: negative price in an unsupported currency
+# S3: negative price in an unsupported currency, source given as a string instead of an IRI
 aid:BadPlan a ait:PricingPlan ;
     rdfs:label "Broken plan" ;
     ait:monthlyPrice -10.00 ;
-    ait:currency "CZK" .
+    ait:currency "CZK" ;
+    dcterms:source "a price list" .
 
 # S4: score above 100 and no benchmark
 aid:BadResult a ait:BenchmarkResult ;
-    ait:evaluatedModel aid:GPT5 ;
-    ait:score 112.5 .
+    ait:evaluatedModel aid:GPT62Sol ;
+    ait:score 112.5 ;
+    dcterms:source <https://example.org/result> .

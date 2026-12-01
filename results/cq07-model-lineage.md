@@ -1,8 +1,12 @@
 | model | ancestor | ancestorReleased | daysBefore |
 |---|---|---|---|
-| Claude Sonnet 4.5 | Claude 3.5 Sonnet | 2024-06-20 | 466 |
-| Claude Sonnet 4.5 | Claude 3.7 Sonnet | 2025-02-24 | 217 |
-| Claude Sonnet 4.5 | Claude Sonnet 4 | 2025-05-22 | 130 |
-| DeepSeek-R1 | DeepSeek-V3 | 2024-12-26 | 25 |
+| Claude Opus 5.5 | Claude Opus 4.6 | 2026-02-05 | 229 |
+| Claude Opus 5.5 | Claude Opus 4.7 | 2026-04-16 | 159 |
+| Claude Opus 5.5 | Claude Opus 4.8 | 2026-05-28 | 117 |
+| Claude Opus 5.5 | Claude Opus 5 | 2026-07-24 | 60 |
+| GPT-6.2 Sol | GPT-5.5 | 2026-04-23 | 208 |
+| GPT-6.2 Sol | GPT-5.6 Sol | 2026-07-09 | 131 |
+| GPT-6.2 Sol | GPT-6 Sol | 2026-09-22 | 56 |
+| GPT-6.2 Sol | GPT-6.1 Sol | 2026-09-29 | 49 |
 
-*4 rows.*
+*8 rows.*

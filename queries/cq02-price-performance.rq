@@ -1,19 +1,19 @@
-# CQ2: For every coding tool, which of its models scores best on SWE-bench Verified,
-#      and what does the cheapest paid plan of the tool cost (price/performance)?
+# CQ2: For every coding tool, which of its models scores best on the Artificial Analysis
+#      Intelligence Index, and what does the cheapest paid plan of the tool cost?
 PREFIX ait:  <https://otavlna.github.io/4iz444-ai-tools-kg/ontology#>
 PREFIX aid:  <https://otavlna.github.io/4iz444-ai-tools-kg/data/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
 
-SELECT ?tool ?bestModel ?sweBench ?cheapestPaidPlan
+SELECT ?tool ?bestModel ?intelligenceIndex ?cheapestPaidPlan
 WHERE {
   {
-    SELECT ?t (MAX(?s) AS ?sweBench)
+    SELECT ?t (MAX(?s) AS ?intelligenceIndex)
     WHERE {
       ?t ait:supportsTask aid:CodeGeneration ;
          ait:poweredBy ?m .
       ?r ait:evaluatedModel ?m ;
-         ait:onBenchmark aid:SWEbenchVerified ;
+         ait:onBenchmark aid:AAIntelligenceIndex ;
          ait:score ?s .
     }
     GROUP BY ?t
@@ -21,8 +21,8 @@ WHERE {
   ?t rdfs:label ?tool ;
      ait:poweredBy ?bm .
   ?br ait:evaluatedModel ?bm ;
-      ait:onBenchmark aid:SWEbenchVerified ;
-      ait:score ?sweBench .
+      ait:onBenchmark aid:AAIntelligenceIndex ;
+      ait:score ?intelligenceIndex .
   ?bm rdfs:label ?bestModel .
   OPTIONAL {
     SELECT ?t (MIN(?p) AS ?cheapestPaidPlan)
@@ -33,4 +33,4 @@ WHERE {
     GROUP BY ?t
   }
 }
-ORDER BY DESC(?sweBench) ?cheapestPaidPlan ?tool
+ORDER BY DESC(?intelligenceIndex) ?cheapestPaidPlan ?tool

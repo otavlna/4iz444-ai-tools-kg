@@ -1,6 +1,6 @@
 Validation Report
 Conforms: False
-Results (13):
+Results (16):
 Constraint Violation in ClassConstraintComponent (http://www.w3.org/ns/shacl#ClassConstraintComponent):
 	Severity: sh:Violation
 	Source Shape: [ sh:class ait:AIModel ; sh:message Literal("An AI tool must be powered by at least one ait:AIModel.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ait:poweredBy ]
@@ -65,6 +65,18 @@ Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#
 	Focus Node: aid:BadTool
 	Result Path: ait:supportsTask
 	Message: An AI tool must support at least one ait:Task.
+Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:message Literal("An AI model must state at least one source (dcterms:source) as an IRI.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:nodeKind sh:IRI ; sh:path dcterms:source ]
+	Focus Node: aid:BadModel
+	Result Path: dcterms:source
+	Message: An AI model must state at least one source (dcterms:source) as an IRI.
+Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:message Literal("An AI tool must state at least one source (dcterms:source) as an IRI.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:nodeKind sh:IRI ; sh:path dcterms:source ]
+	Focus Node: aid:BadTool
+	Result Path: dcterms:source
+	Message: An AI tool must state at least one source (dcterms:source) as an IRI.
 Constraint Violation in MinExclusiveConstraintComponent (http://www.w3.org/ns/shacl#MinExclusiveConstraintComponent):
 	Severity: sh:Violation
 	Source Shape: [ sh:datatype xsd:integer ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("The context window must be a single positive integer (number of tokens).") ; sh:minExclusive Literal("0", datatype=xsd:integer) ; sh:path ait:contextWindow ]
@@ -79,6 +91,13 @@ Constraint Violation in MinInclusiveConstraintComponent (http://www.w3.org/ns/sh
 	Value Node: Literal("-10.00", datatype=xsd:decimal)
 	Result Path: ait:monthlyPrice
 	Message: A pricing plan must have exactly one non-negative monthly price (xsd:decimal).
+Constraint Violation in NodeKindConstraintComponent (http://www.w3.org/ns/shacl#NodeKindConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:message Literal("A pricing plan must state at least one source (dcterms:source) as an IRI.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:nodeKind sh:IRI ; sh:path dcterms:source ]
+	Focus Node: aid:BadPlan
+	Value Node: Literal("a price list")
+	Result Path: dcterms:source
+	Message: A pricing plan must state at least one source (dcterms:source) as an IRI.
 Constraint Violation in SPARQLConstraintComponent (http://www.w3.org/ns/shacl#SPARQLConstraintComponent):
 	Severity: sh:Violation
 	Source Shape: aish:AIModelShape
@@ -93,4 +112,4 @@ Constraint Violation in SPARQLConstraintComponent (http://www.w3.org/ns/shacl#SP
                 FILTER (?date < ?parentDate)
             }
         ") ]
-	Message: Model https://otavlna.github.io/4iz444-ai-tools-kg/data/BadModel_TimeTravel (released 2024-01-01) is derived from https://otavlna.github.io/4iz444-ai-tools-kg/data/ClaudeSonnet45, which was released later (2025-09-29).
+	Message: Model https://otavlna.github.io/4iz444-ai-tools-kg/data/BadModel_TimeTravel (released 2024-01-01) is derived from https://otavlna.github.io/4iz444-ai-tools-kg/data/ClaudeOpus55, which was released later (2026-09-22).
