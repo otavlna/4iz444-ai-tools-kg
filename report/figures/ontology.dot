@@ -17,6 +17,7 @@ digraph G {
   "BenchmarkResult" -> "AIModel" [label="evaluatedModel [F]"];
   "AIModel" -> "License" [label="hasLicense [F]"];
   "AITool" -> "PricingPlan" [label="hasPricingPlan"];
+  "PricingPlan" -> "AIModel" [label="includesModel"];
   "AITool" -> "Integration" [label="integratesWith"];
   "BenchmarkResult" -> "Benchmark" [label="onBenchmark [F]"];
   "AITool" -> "AIModel" [label="poweredBy"];

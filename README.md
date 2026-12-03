@@ -14,11 +14,11 @@ A knowledge graph describing AI tools (ChatGPT, Claude Code, GitHub Copilot, Cur
 
 | Path | Description |
 |---|---|
-| [`ontology/ai-tools.ttl`](ontology/ai-tools.ttl) | OWL 2 ontology — 9 classes, 10 object + 6 datatype properties, axioms (disjointness, functional / transitive properties), aligned to schema.org, W3C ML Schema and Dublin Core |
-| [`data/ai-tools-data.ttl`](data/ai-tools-data.ttl) | Knowledge graph as of 1 December 2026 — ~730 triples: 11 tools, 22 models, 10 providers, 37 pricing plans, 14 benchmark results; every fact with its source |
+| [`ontology/ai-tools.ttl`](ontology/ai-tools.ttl) | OWL 2 ontology — 9 classes, 11 object + 6 datatype properties, axioms (disjointness, functional / transitive properties), aligned to schema.org, W3C ML Schema and Dublin Core |
+| [`data/ai-tools-data.ttl`](data/ai-tools-data.ttl) | Knowledge graph as of 1 December 2026 — ~870 triples: 11 tools, 22 models, 10 providers, 38 pricing plans, 14 benchmark results; every fact with its source |
 | [`data/ai-tools-data-invalid.ttl`](data/ai-tools-data-invalid.ttl) | Intentionally invalid data to demonstrate SHACL validation |
 | [`queries/`](queries/) | SPARQL queries for the competency questions CQ1–CQ7 |
-| [`shacl/shapes.ttl`](shacl/shapes.ttl) | SHACL shapes S1–S4 (incl. a SPARQL-based constraint and required sources) |
+| [`shacl/shapes.ttl`](shacl/shapes.ttl) | SHACL shapes S1–S4 (incl. three SPARQL-based constraints and required sources) |
 | [`results/`](results/) | Query results (CSV / Markdown) and SHACL validation reports |
 | [`scripts/build.py`](scripts/build.py) | Build pipeline: parsing, documentation check, OWL RL reasoning + consistency check, queries, SHACL, diagram, report assembly |
 | [`report/report.md`](report/report.md), [`report/frontmatter.md`](report/frontmatter.md) | Report source (placeholders are filled in by the build) |
@@ -27,8 +27,8 @@ A knowledge graph describing AI tools (ChatGPT, Claude Code, GitHub Copilot, Cur
 ## Competency questions
 
 1. Which AI tools support code generation and can be used inside VS Code, and what does the cheapest paid plan cost?
-2. For every coding tool, which of its models scores best on the Artificial Analysis Intelligence Index, and what does the cheapest paid plan cost?
-3. Which AI tools can be used for free and run on at least one model with open weights?
+2. For every coding tool, which of its models scores best on the Artificial Analysis Intelligence Index, and what is the cheapest plan that includes it?
+3. Which AI tools can be used for free with at least one model with open weights?
 4. How do models with open weights compare with closed models on the benchmark?
 5. What is the average / min / max monthly price of paid plans per provider?
 6. Which AI tools are powered by models of a different provider?

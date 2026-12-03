@@ -247,37 +247,48 @@ aid:MidjourneyV82 a ait:AIModel ;
 
 aid:ChatGPTFree a ait:PricingPlan ;
     rdfs:label "ChatGPT Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
-    dcterms:source <https://chatgpt.com/pricing> .
+    dcterms:source <https://chatgpt.com/pricing> , <https://openai.com/index/introducing-images-2-6/> , <https://learn.chatgpt.com/docs/pricing> ;
+    ait:includesModel aid:GPTImage26 .
 aid:ChatGPTPlus a ait:PricingPlan ;
     rdfs:label "ChatGPT Plus" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
-    dcterms:source <https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus> .
+    dcterms:source <https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus> , <https://openai.com/index/introducing-gpt-6-2-astra-sol/> , <https://openai.com/index/introducing-images-2-6/> ;
+    ait:includesModel aid:GPT6Sol , aid:GPTImage26 , aid:GPT62Sol , aid:GPT62Astra .
 aid:ChatGPTPro100 a ait:PricingPlan ;
     rdfs:label "ChatGPT Pro (100)" ; ait:monthlyPrice 100.00 ; ait:currency "USD" ;
-    dcterms:source <https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro> .
+    dcterms:source <https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro> , <https://openai.com/index/introducing-gpt-6-2-astra-sol/> , <https://openai.com/index/introducing-images-2-6/> , <https://learn.chatgpt.com/docs/pricing> ;
+    ait:includesModel aid:GPT6Sol , aid:GPTImage26 , aid:GPT62Sol , aid:GPT62Astra .
 aid:ChatGPTPro200 a ait:PricingPlan ;
     rdfs:label "ChatGPT Pro (200)" ; ait:monthlyPrice 200.00 ; ait:currency "USD" ;
-    dcterms:source <https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro> .
+    dcterms:source <https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro> , <https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex> , <https://openai.com/index/introducing-images-2-6/> ;
+    ait:includesModel aid:GPT6Sol , aid:GPTImage26 , aid:GPT62Sol , aid:GPT62Astra .
 aid:ChatGPTPro500 a ait:PricingPlan ;
     rdfs:label "ChatGPT Pro (500)" ; ait:monthlyPrice 500.00 ; ait:currency "USD" ;
-    dcterms:source <https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro> .
+    dcterms:source <https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro> , <https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex> , <https://openai.com/index/introducing-images-2-6/> ;
+    ait:includesModel aid:GPT6Sol , aid:GPTImage26 , aid:GPT62Sol , aid:GPT62Astra .
 aid:ChatGPTBusiness a ait:PricingPlan ;
     rdfs:label "ChatGPT Business (standard seat)" ; ait:monthlyPrice 25.00 ; ait:currency "USD" ;
-    dcterms:source <https://help.openai.com/en/articles/8792828-what-is-chatgpt-team> .
+    dcterms:source <https://help.openai.com/en/articles/8792828-what-is-chatgpt-team> , <https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt> , <https://help.openai.com/en/articles/12003714-chatgpt-business-models-and-limits> , <https://openai.com/index/introducing-images-2-6/> ;
+    ait:includesModel aid:GPT6Sol , aid:GPTImage26 , aid:GPT62Sol , aid:GPT62Astra .
 aid:ClaudeFree a ait:PricingPlan ;
     rdfs:label "Claude Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
-    dcterms:source <https://claude.com/pricing> .
+    dcterms:source <https://claude.com/pricing> , <https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan> ;
+    ait:includesModel aid:ClaudeSonnet55 .
 aid:ClaudePro a ait:PricingPlan ;
     rdfs:label "Claude Pro" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
-    dcterms:source <https://claude.com/pricing> .
+    dcterms:source <https://claude.com/pricing> , <https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan> , <https://claude.com/resources/articles/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work> ;
+    ait:includesModel aid:ClaudeOpus55 , aid:ClaudeSonnet55 .
 aid:ClaudeMax a ait:PricingPlan ;
     rdfs:label "Claude Max" ; ait:monthlyPrice 100.00 ; ait:currency "USD" ;
-    dcterms:source <https://claude.com/pricing> .
+    dcterms:source <https://claude.com/pricing> , <https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan> , <https://claude.com/resources/articles/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work> ;
+    ait:includesModel aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 .
 aid:ClaudeUltra a ait:PricingPlan ;
     rdfs:label "Claude Ultra" ; ait:monthlyPrice 200.00 ; ait:currency "USD" ;
-    dcterms:source <https://claude.com/pricing> .
+    dcterms:source <https://claude.com/pricing> , <https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan> , <https://claude.com/resources/articles/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work> ;
+    ait:includesModel aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 .
 aid:ClaudeTeam a ait:PricingPlan ;
     rdfs:label "Claude Team (standard seat)" ; ait:monthlyPrice 25.00 ; ait:currency "USD" ;
-    dcterms:source <https://claude.com/pricing> .
+    dcterms:source <https://claude.com/pricing> , <https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan> , <https://claude.com/resources/articles/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work> ;
+    ait:includesModel aid:ClaudeOpus55 , aid:ClaudeSonnet55 .
 aid:GeminiFree a ait:PricingPlan ;
     rdfs:label "Gemini Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
     dcterms:source <https://gemini.google/us/subscriptions/?hl=en> .
@@ -286,76 +297,100 @@ aid:GoogleAIPlus a ait:PricingPlan ;
     dcterms:source <https://gemini.google/us/subscriptions/?hl=en> .
 aid:GoogleAIPro a ait:PricingPlan ;
     rdfs:label "Google AI Pro" ; ait:monthlyPrice 19.99 ; ait:currency "USD" ;
-    dcterms:source <https://gemini.google/us/subscriptions/?hl=en> .
+    dcterms:source <https://gemini.google/us/subscriptions/?hl=en> , <https://support.google.com/gemini/answer/18648722?hl=en> ;
+    ait:includesModel aid:Gemini4Neon .
 aid:GoogleAIUltra a ait:PricingPlan ;
     rdfs:label "Google AI Ultra" ; ait:monthlyPrice 99.99 ; ait:currency "USD" ;
-    dcterms:source <https://gemini.google/us/subscriptions/?hl=en> .
+    dcterms:source <https://gemini.google/us/subscriptions/?hl=en> , <https://support.google.com/gemini/answer/18648722?hl=en> ;
+    ait:includesModel aid:Gemini4Carbon , aid:Gemini4Neon .
 aid:CopilotFree a ait:PricingPlan ;
     rdfs:label "GitHub Copilot Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
     dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
 aid:CopilotPro a ait:PricingPlan ;
     rdfs:label "GitHub Copilot Pro" ; ait:monthlyPrice 10.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
+    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> , <https://docs.github.com/en/copilot/reference/ai-models/supported-models> ;
+    ait:includesModel aid:ClaudeSonnet55 .
 aid:CopilotProPlus a ait:PricingPlan ;
     rdfs:label "GitHub Copilot Pro+" ; ait:monthlyPrice 39.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
+    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> , <https://docs.github.com/en/copilot/reference/ai-models/supported-models> ;
+    ait:includesModel aid:GPT62Astra , aid:GPT62Sol , aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 , aid:Gemini4Carbon , aid:Gemini4Neon .
 aid:CopilotMax a ait:PricingPlan ;
     rdfs:label "GitHub Copilot Max" ; ait:monthlyPrice 100.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
+    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> , <https://docs.github.com/en/copilot/reference/ai-models/supported-models> ;
+    ait:includesModel aid:GPT62Astra , aid:GPT62Sol , aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 , aid:Gemini4Carbon , aid:Gemini4Neon .
 aid:CopilotBusiness a ait:PricingPlan ;
     rdfs:label "GitHub Copilot Business" ; ait:monthlyPrice 19.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> .
-aid:CursorHobby a ait:PricingPlan ;
-    rdfs:label "Cursor Hobby" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
-aid:CursorPro a ait:PricingPlan ;
-    rdfs:label "Cursor Pro" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
-aid:CursorProPlus a ait:PricingPlan ;
-    rdfs:label "Cursor Pro+" ; ait:monthlyPrice 60.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
-aid:CursorUltra a ait:PricingPlan ;
-    rdfs:label "Cursor Ultra" ; ait:monthlyPrice 200.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
-aid:CursorTeams a ait:PricingPlan ;
-    rdfs:label "Cursor Teams (standard)" ; ait:monthlyPrice 40.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans> .
+    dcterms:source <https://docs.github.com/en/copilot/get-started/plans> , <https://docs.github.com/en/copilot/reference/ai-models/supported-models> ;
+    ait:includesModel aid:GPT62Astra , aid:GPT62Sol , aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 , aid:Gemini4Carbon , aid:Gemini4Neon .
+# New customers of Grok Build (formerly Cursor) start on The X Subscription;
+# the Cursor plans (Hobby, Pro, Pro+, Ultra, Teams) are legacy plans that are no longer sold.
+# Third-party models (Claude, Gemini) are billed separately at API prices on all plans, so no
+# X Subscription plan includes any model of the graph (ait:includesModel is absent on purpose).
+aid:XFree a ait:PricingPlan ;
+    rdfs:label "X Subscription Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
+    dcterms:source <https://grok.com/pricing> , <https://docs.grok.com/x-subscription/overview> , <https://docs.grok.com/build/agents-window/models-and-pricing> .
+aid:XPlus a ait:PricingPlan ;
+    rdfs:label "X Subscription Plus" ; ait:monthlyPrice 8.00 ; ait:currency "USD" ;
+    dcterms:source <https://grok.com/pricing> , <https://docs.grok.com/x-subscription/overview> , <https://docs.grok.com/build/agents-window/models-and-pricing> .
+aid:XPremium a ait:PricingPlan ;
+    rdfs:label "X Subscription Premium" ; ait:monthlyPrice 30.00 ; ait:currency "USD" ;
+    dcterms:source <https://grok.com/pricing> , <https://docs.grok.com/x-subscription/overview> , <https://docs.grok.com/build/agents-window/models-and-pricing> .
+aid:XSuper a ait:PricingPlan ;
+    rdfs:label "X Subscription Super" ; ait:monthlyPrice 100.00 ; ait:currency "USD" ;
+    dcterms:source <https://grok.com/pricing> , <https://docs.grok.com/x-subscription/overview> , <https://docs.grok.com/build/agents-window/models-and-pricing> .
+aid:XUltra a ait:PricingPlan ;
+    rdfs:label "X Subscription Ultra" ; ait:monthlyPrice 200.00 ; ait:currency "USD" ;
+    dcterms:source <https://grok.com/pricing> , <https://docs.grok.com/x-subscription/overview> , <https://docs.grok.com/build/agents-window/models-and-pricing> .
+aid:XTeamsPremium a ait:PricingPlan ;
+    rdfs:label "X Subscription Teams Premium (per seat)" ; ait:monthlyPrice 30.00 ; ait:currency "USD" ;
+    dcterms:source <https://docs.grok.com/build/agents-window/account/teams/pricing> , <https://docs.grok.com/x-subscription/overview> .
 aid:PerplexityFree a ait:PricingPlan ;
     rdfs:label "Perplexity Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
     dcterms:source <https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you> .
 aid:PerplexityPro a ait:PricingPlan ;
     rdfs:label "Perplexity Pro" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
-    dcterms:source <https://www.layer3labs.io/guides/perplexity-pricing> .
+    dcterms:source <https://www.layer3labs.io/guides/perplexity-pricing> , <https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription> ;
+    ait:includesModel aid:GPT62Sol , aid:Gemini4Neon , aid:ClaudeSonnet55 .
 aid:PerplexityMax a ait:PricingPlan ;
     rdfs:label "Perplexity Max" ; ait:monthlyPrice 200.00 ; ait:currency "USD" ;
-    dcterms:source <https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max> .
+    dcterms:source <https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max> , <https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription> ;
+    ait:includesModel aid:GPT62Sol , aid:GPT62Astra , aid:Gemini4Neon , aid:Gemini4Carbon , aid:ClaudeSonnet55 , aid:ClaudeOpus55 , aid:ClaudeFable52 .
 aid:MidjourneyBasic a ait:PricingPlan ;
     rdfs:label "Midjourney Basic" ; ait:monthlyPrice 10.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> .
+    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> , <https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version> ;
+    ait:includesModel aid:MidjourneyV82 .
 aid:MidjourneyStandard a ait:PricingPlan ;
     rdfs:label "Midjourney Standard" ; ait:monthlyPrice 30.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> .
+    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> , <https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version> ;
+    ait:includesModel aid:MidjourneyV82 .
 aid:MidjourneyPro a ait:PricingPlan ;
     rdfs:label "Midjourney Pro" ; ait:monthlyPrice 60.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> .
+    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> , <https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version> ;
+    ait:includesModel aid:MidjourneyV82 .
 aid:MidjourneyMega a ait:PricingPlan ;
     rdfs:label "Midjourney Mega" ; ait:monthlyPrice 120.00 ; ait:currency "USD" ;
-    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> .
+    dcterms:source <https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans> , <https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version> ;
+    ait:includesModel aid:MidjourneyV82 .
 aid:VibeFree a ait:PricingPlan ;
     rdfs:label "Vibe Free" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
-    dcterms:source <https://mistral.ai/pricing> .
+    dcterms:source <https://mistral.ai/pricing> , <https://docs.mistral.ai/vibe/code/web/limits-and-lifecycle> ;
+    ait:includesModel aid:MistralMedium35 .
 aid:VibePro a ait:PricingPlan ;
     rdfs:label "Vibe Pro" ; ait:monthlyPrice 14.99 ; ait:currency "USD" ;
-    dcterms:source <https://mistral.ai/pricing> .
+    dcterms:source <https://mistral.ai/pricing> , <https://docs.mistral.ai/vibe/code/cli/configuration> ;
+    ait:includesModel aid:MistralMedium35 , aid:MistralLarge4 .
 aid:OllamaFree a ait:PricingPlan ;
     rdfs:label "Ollama Free (local)" ; ait:monthlyPrice 0.00 ; ait:currency "USD" ;
-    dcterms:source <https://ollama.com/pricing> .
+    dcterms:source <https://ollama.com/pricing> , <https://ollama.com/library/gpt-oss> , <https://ollama.com/library/mistral-medium-3.5> , <https://ollama.com/library/deepseek-v4.1-flash> ;
+    ait:includesModel aid:GPTOSS120B , aid:MistralMedium35 .
 aid:OllamaPro a ait:PricingPlan ;
     rdfs:label "Ollama Pro (cloud)" ; ait:monthlyPrice 20.00 ; ait:currency "USD" ;
-    dcterms:source <https://ollama.com/pricing> .
+    dcterms:source <https://ollama.com/pricing> , <https://ollama.com/search?c=cloud> , <https://ollama.com/library/mistral-medium-3.5> ;
+    ait:includesModel aid:GPTOSS120B , aid:MistralMedium35 , aid:DeepSeekV41Flash .
 aid:OllamaMax a ait:PricingPlan ;
     rdfs:label "Ollama Max (cloud)" ; ait:monthlyPrice 100.00 ; ait:currency "USD" ;
-    dcterms:source <https://ollama.com/pricing> .
+    dcterms:source <https://ollama.com/pricing> , <https://ollama.com/search?c=cloud> , <https://ollama.com/library/mistral-medium-3.5> ;
+    ait:includesModel aid:GPTOSS120B , aid:MistralMedium35 , aid:DeepSeekV41Flash .
 
 #################################################################
 #    Tools (the models listed are the main models of each tool, not every model offered)
@@ -421,7 +456,7 @@ aid:Cursor a ait:AITool ;
     ait:poweredBy aid:ClaudeFable52 , aid:ClaudeOpus55 , aid:ClaudeSonnet55 , aid:Gemini4Carbon , aid:Gemini4Neon ;
     ait:supportsTask aid:CodeGeneration , aid:Conversation ;
     ait:integratesWith aid:DesktopApp , aid:CLI , aid:MobileApp ;
-    ait:hasPricingPlan aid:CursorHobby , aid:CursorPro , aid:CursorProPlus , aid:CursorUltra , aid:CursorTeams ;
+    ait:hasPricingPlan aid:XFree , aid:XPlus , aid:XPremium , aid:XSuper , aid:XUltra , aid:XTeamsPremium ;
     dcterms:source <https://docs.grok.com/build/agents-window/models-and-pricing> , <https://grok.com/product/build> , <https://cursor.com/blog/joining-spacex> .
 
 aid:Perplexity a ait:AITool ;

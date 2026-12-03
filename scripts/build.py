@@ -72,6 +72,13 @@ def short(term) -> str:
     return s
 
 
+def path_str(g: Graph, path) -> str:
+    """Render a SHACL path; a sequence path (RDF list) as p1/p2."""
+    if isinstance(path, BNode) and g.value(path, RDF.first) is not None:
+        return "/".join(short(p) for p in Collection(g, path))
+    return short(path)
+
+
 def parse(path: Path) -> Graph:
     g = Graph()
     g.parse(path, format="turtle")
@@ -292,7 +299,7 @@ def shacl(onto: Graph, data: Graph, shapes: Graph, label: str):
                          shapes.value(predicate=SH.sparql, object=src) or src
         shape_name = str(node_shape).split("#")[-1]
         rows.append((short(focus).replace("aid:", ""), SHAPE_IDS.get(shape_name, shape_name),
-            short(path) if path else "(SPARQL)",
+            path_str(report_graph, path) if path else "(SPARQL)",
             short(comp).replace("http://www.w3.org/ns/shacl#", "sh:").replace("ConstraintComponent", ""), str(msg).replace(str(AID), "aid:")))
     rows.sort()
     summary = f"**Conforms:** `{str(conforms).lower()}` — {len(rows)} violation(s)."

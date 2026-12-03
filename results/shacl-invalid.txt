@@ -1,6 +1,6 @@
 Validation Report
 Conforms: False
-Results (16):
+Results (27):
 Constraint Violation in ClassConstraintComponent (http://www.w3.org/ns/shacl#ClassConstraintComponent):
 	Severity: sh:Violation
 	Source Shape: [ sh:class ait:AIModel ; sh:message Literal("An AI tool must be powered by at least one ait:AIModel.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ait:poweredBy ]
@@ -10,18 +10,38 @@ Constraint Violation in ClassConstraintComponent (http://www.w3.org/ns/shacl#Cla
 	Message: An AI tool must be powered by at least one ait:AIModel.
 Constraint Violation in DatatypeConstraintComponent (http://www.w3.org/ns/shacl#DatatypeConstraintComponent):
 	Severity: sh:Violation
-	Source Shape: [ sh:datatype xsd:date ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("An AI model must have exactly one release date of type xsd:date.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ait:releaseDate ]
+	Source Shape: [ sh:datatype xsd:date ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:maxInclusive Literal("2026-12-01", datatype=xsd:date) ; sh:message Literal("An AI model must have exactly one release date of type xsd:date, not after the snapshot date 2026-12-01.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ait:releaseDate ]
 	Focus Node: aid:BadModel
 	Value Node: Literal("2025-01-01")
 	Result Path: ait:releaseDate
-	Message: An AI model must have exactly one release date of type xsd:date.
+	Message: An AI model must have exactly one release date of type xsd:date, not after the snapshot date 2026-12-01.
 Constraint Violation in InConstraintComponent (http://www.w3.org/ns/shacl#InConstraintComponent):
 	Severity: sh:Violation
-	Source Shape: [ sh:in ( Literal("USD") Literal("EUR") ) ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("The currency must be one of the supported ISO 4217 codes: USD, EUR.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ait:currency ]
+	Source Shape: [ sh:in ( Literal("USD") Literal("EUR") ) ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("The currency must be one of the currencies used in the catalogue: USD, EUR.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ait:currency ]
 	Focus Node: aid:BadPlan
 	Value Node: Literal("CZK")
 	Result Path: ait:currency
-	Message: The currency must be one of the supported ISO 4217 codes: USD, EUR.
+	Message: The currency must be one of the currencies used in the catalogue: USD, EUR.
+Constraint Violation in MaxCountConstraintComponent (http://www.w3.org/ns/shacl#MaxCountConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:datatype xsd:string ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("A pricing plan must have exactly one name (rdfs:label of type xsd:string).") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path rdfs:label ]
+	Focus Node: aid:BadPlan
+	Result Path: rdfs:label
+	Message: A pricing plan must have exactly one name (rdfs:label of type xsd:string).
+Constraint Violation in MaxInclusiveConstraintComponent (http://www.w3.org/ns/shacl#MaxInclusiveConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:datatype xsd:date ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:maxInclusive Literal("2026-12-01", datatype=xsd:date) ; sh:message Literal("An AI model must have exactly one release date of type xsd:date, not after the snapshot date 2026-12-01.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ait:releaseDate ]
+	Focus Node: aid:BadModel
+	Value Node: Literal("2025-01-01")
+	Result Path: ait:releaseDate
+	Message: An AI model must have exactly one release date of type xsd:date, not after the snapshot date 2026-12-01.
+Constraint Violation in MaxInclusiveConstraintComponent (http://www.w3.org/ns/shacl#MaxInclusiveConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:datatype xsd:date ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:maxInclusive Literal("2026-12-01", datatype=xsd:date) ; sh:message Literal("An AI model must have exactly one release date of type xsd:date, not after the snapshot date 2026-12-01.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ait:releaseDate ]
+	Focus Node: aid:BadModel_Future
+	Value Node: Literal("2027-03-01", datatype=xsd:date)
+	Result Path: ait:releaseDate
+	Message: An AI model must have exactly one release date of type xsd:date, not after the snapshot date 2026-12-01.
 Constraint Violation in MaxInclusiveConstraintComponent (http://www.w3.org/ns/shacl#MaxInclusiveConstraintComponent):
 	Severity: sh:Violation
 	Source Shape: [ sh:datatype xsd:decimal ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:maxInclusive Literal("100", datatype=xsd:integer) ; sh:message Literal("A benchmark score must be a single decimal between 0 and 100.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:minInclusive Literal("0", datatype=xsd:integer) ; sh:path ait:score ]
@@ -67,6 +87,30 @@ Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#
 	Message: An AI tool must support at least one ait:Task.
 Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
 	Severity: sh:Violation
+	Source Shape: [ sh:datatype xsd:boolean ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("The licence of an AI model must state whether the weights are open (one xsd:boolean value of ait:openWeights).") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ( ait:hasLicense ait:openWeights ) ]
+	Focus Node: aid:BadModel
+	Result Path: ( ait:hasLicense ait:openWeights )
+	Message: The licence of an AI model must state whether the weights are open (one xsd:boolean value of ait:openWeights).
+Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:datatype xsd:boolean ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("The licence of an AI model must state whether the weights are open (one xsd:boolean value of ait:openWeights).") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ( ait:hasLicense ait:openWeights ) ]
+	Focus Node: aid:BadModel_Future
+	Result Path: ( ait:hasLicense ait:openWeights )
+	Message: The licence of an AI model must state whether the weights are open (one xsd:boolean value of ait:openWeights).
+Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:datatype xsd:string ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("The benchmark of a result must have exactly one name (rdfs:label).") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ( ait:onBenchmark rdfs:label ) ]
+	Focus Node: aid:BadResult
+	Result Path: ( ait:onBenchmark rdfs:label )
+	Message: The benchmark of a result must have exactly one name (rdfs:label).
+Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:datatype xsd:string ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("The provider of an AI tool must have exactly one name (rdfs:label).") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path ( ait:providedBy rdfs:label ) ]
+	Focus Node: aid:BadTool
+	Result Path: ( ait:providedBy rdfs:label )
+	Message: The provider of an AI tool must have exactly one name (rdfs:label).
+Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Violation
 	Source Shape: [ sh:message Literal("An AI model must state at least one source (dcterms:source) as an IRI.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:nodeKind sh:IRI ; sh:path dcterms:source ]
 	Focus Node: aid:BadModel
 	Result Path: dcterms:source
@@ -101,15 +145,80 @@ Constraint Violation in NodeKindConstraintComponent (http://www.w3.org/ns/shacl#
 Constraint Violation in SPARQLConstraintComponent (http://www.w3.org/ns/shacl#SPARQLConstraintComponent):
 	Severity: sh:Violation
 	Source Shape: aish:AIModelShape
-	Focus Node: aid:BadModel_TimeTravel
-	Value Node: aid:BadModel_TimeTravel
-	Source Constraint: [ rdf:type sh:SPARQLConstraint ; sh:message Literal("Model {$this} (released {?date}) is derived from {?parent}, which was released later ({?parentDate}).") ; sh:prefixes <https://otavlna.github.io/4iz444-ai-tools-kg/shapes#> ; sh:select Literal("
+	Focus Node: aid:BadModel_Future
+	Value Node: aid:BadModel_Future
+	Source Constraint: [ rdf:type sh:SPARQLConstraint ; sh:message Literal("Model {$this} (released {?date}) is derived from {?parent}, which was not released earlier ({?parentDate}).") ; sh:prefixes <https://otavlna.github.io/4iz444-ai-tools-kg/shapes#> ; sh:select Literal("
             SELECT $this ?parent ?date ?parentDate
             WHERE {
                 $this ait:derivedFrom ?parent ;
                       ait:releaseDate ?date .
                 ?parent ait:releaseDate ?parentDate .
-                FILTER (?date < ?parentDate)
+                FILTER (?date <= ?parentDate)
             }
         ") ]
-	Message: Model https://otavlna.github.io/4iz444-ai-tools-kg/data/BadModel_TimeTravel (released 2024-01-01) is derived from https://otavlna.github.io/4iz444-ai-tools-kg/data/ClaudeOpus55, which was released later (2026-09-22).
+	Message: Model https://otavlna.github.io/4iz444-ai-tools-kg/data/BadModel_Future (released 2027-03-01) is derived from https://otavlna.github.io/4iz444-ai-tools-kg/data/BadModel_Future, which was not released earlier (2027-03-01).
+Constraint Violation in SPARQLConstraintComponent (http://www.w3.org/ns/shacl#SPARQLConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: aish:AIModelShape
+	Focus Node: aid:BadModel_TimeTravel
+	Value Node: aid:BadModel_TimeTravel
+	Source Constraint: [ rdf:type sh:SPARQLConstraint ; sh:message Literal("Model {$this} (released {?date}) is derived from {?parent}, which was not released earlier ({?parentDate}).") ; sh:prefixes <https://otavlna.github.io/4iz444-ai-tools-kg/shapes#> ; sh:select Literal("
+            SELECT $this ?parent ?date ?parentDate
+            WHERE {
+                $this ait:derivedFrom ?parent ;
+                      ait:releaseDate ?date .
+                ?parent ait:releaseDate ?parentDate .
+                FILTER (?date <= ?parentDate)
+            }
+        ") ]
+	Message: Model https://otavlna.github.io/4iz444-ai-tools-kg/data/BadModel_TimeTravel (released 2024-01-01) is derived from https://otavlna.github.io/4iz444-ai-tools-kg/data/ClaudeOpus55, which was not released earlier (2026-09-22).
+Constraint Violation in SPARQLConstraintComponent (http://www.w3.org/ns/shacl#SPARQLConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: aish:BenchmarkResultShape
+	Focus Node: aid:BadResult_Duplicate
+	Value Node: aid:BadResult_Duplicate
+	Source Constraint: [ rdf:type sh:SPARQLConstraint ; sh:message Literal("Model {?model} has more than one result on benchmark {?benchmark} (also {?other}).") ; sh:prefixes <https://otavlna.github.io/4iz444-ai-tools-kg/shapes#> ; sh:select Literal("
+            SELECT $this ?other ?model ?benchmark
+            WHERE {
+                $this ait:evaluatedModel ?model ;
+                      ait:onBenchmark ?benchmark .
+                ?other a ait:BenchmarkResult ;
+                       ait:evaluatedModel ?model ;
+                       ait:onBenchmark ?benchmark .
+                FILTER ($this != ?other)
+            }
+        ") ]
+	Message: Model https://otavlna.github.io/4iz444-ai-tools-kg/data/ClaudeFable52 has more than one result on benchmark https://otavlna.github.io/4iz444-ai-tools-kg/data/AAIntelligenceIndex (also https://otavlna.github.io/4iz444-ai-tools-kg/data/R_AA_ClaudeFable52).
+Constraint Violation in SPARQLConstraintComponent (http://www.w3.org/ns/shacl#SPARQLConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: aish:BenchmarkResultShape
+	Focus Node: aid:R_AA_ClaudeFable52
+	Value Node: aid:R_AA_ClaudeFable52
+	Source Constraint: [ rdf:type sh:SPARQLConstraint ; sh:message Literal("Model {?model} has more than one result on benchmark {?benchmark} (also {?other}).") ; sh:prefixes <https://otavlna.github.io/4iz444-ai-tools-kg/shapes#> ; sh:select Literal("
+            SELECT $this ?other ?model ?benchmark
+            WHERE {
+                $this ait:evaluatedModel ?model ;
+                      ait:onBenchmark ?benchmark .
+                ?other a ait:BenchmarkResult ;
+                       ait:evaluatedModel ?model ;
+                       ait:onBenchmark ?benchmark .
+                FILTER ($this != ?other)
+            }
+        ") ]
+	Message: Model https://otavlna.github.io/4iz444-ai-tools-kg/data/ClaudeFable52 has more than one result on benchmark https://otavlna.github.io/4iz444-ai-tools-kg/data/AAIntelligenceIndex (also https://otavlna.github.io/4iz444-ai-tools-kg/data/BadResult_Duplicate).
+Constraint Violation in SPARQLConstraintComponent (http://www.w3.org/ns/shacl#SPARQLConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: aish:PricingPlanShape
+	Focus Node: aid:BadPlan
+	Value Node: aid:BadPlan
+	Source Constraint: [ rdf:type sh:SPARQLConstraint ; sh:message Literal("Plan {$this} includes model {?model}, which no tool offering the plan is powered by.") ; sh:prefixes <https://otavlna.github.io/4iz444-ai-tools-kg/shapes#> ; sh:select Literal("
+            SELECT $this ?model
+            WHERE {
+                $this ait:includesModel ?model .
+                FILTER NOT EXISTS {
+                    ?tool ait:hasPricingPlan $this ;
+                          ait:poweredBy ?model .
+                }
+            }
+        ") ]
+	Message: Plan https://otavlna.github.io/4iz444-ai-tools-kg/data/BadPlan includes model https://otavlna.github.io/4iz444-ai-tools-kg/data/ClaudeFable52, which no tool offering the plan is powered by.

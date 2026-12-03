@@ -12,22 +12,28 @@ aish:
     sh:declare [ sh:prefix "ait" ; sh:namespace "https://otavlna.github.io/4iz444-ai-tools-kg/ontology#"^^xsd:anyURI ] .
 
 #################################################################
-# S1  Every AI tool has a name, exactly one provider, at least one
-#     model, task, integration and pricing plan, and states its source.
+# S1  Every AI tool has exactly one name, exactly one named provider,
+#     at least one model, task, integration and pricing plan, and states
+#     its source.
 #################################################################
 aish:AIToolShape
     a sh:NodeShape ;
     sh:targetClass ait:AITool ;
     sh:property [
         sh:path rdfs:label ;
-        sh:minCount 1 ;
+        sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:string ;
-        sh:message "An AI tool must have a name (rdfs:label of type xsd:string)." ;
+        sh:message "An AI tool must have exactly one name (rdfs:label of type xsd:string)." ;
     ] , [
         sh:path ait:providedBy ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:class ait:Provider ;
         sh:message "An AI tool must have exactly one provider of type ait:Provider." ;
+    ] , [
+        sh:path ( ait:providedBy rdfs:label ) ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "The provider of an AI tool must have exactly one name (rdfs:label)." ;
     ] , [
         sh:path ait:poweredBy ;
         sh:minCount 1 ;
@@ -56,14 +62,21 @@ aish:AIToolShape
     ] .
 
 #################################################################
-# S2  Every AI model has one developer, one release date (xsd:date),
-#     one licence, a source and - if stated - a positive context window, and it
-#     cannot be released before a model it is derived from (SPARQL).
+# S2  Every AI model has one name, one developer, one release date
+#     (xsd:date, not after the snapshot date), one licence that states
+#     whether the weights are open, a source and - if stated - a positive
+#     context window; it may only be derived from AI models, and it must be
+#     released strictly after every model it is derived from (SPARQL).
 #################################################################
 aish:AIModelShape
     a sh:NodeShape ;
     sh:targetClass ait:AIModel ;
     sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "An AI model must have exactly one name (rdfs:label of type xsd:string)." ;
+    ] , [
         sh:path ait:developedBy ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:class ait:Provider ;
@@ -72,12 +85,22 @@ aish:AIModelShape
         sh:path ait:releaseDate ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:date ;
-        sh:message "An AI model must have exactly one release date of type xsd:date." ;
+        sh:maxInclusive "2026-12-01"^^xsd:date ;
+        sh:message "An AI model must have exactly one release date of type xsd:date, not after the snapshot date 2026-12-01." ;
     ] , [
         sh:path ait:hasLicense ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:class ait:License ;
         sh:message "An AI model must have exactly one licence." ;
+    ] , [
+        sh:path ( ait:hasLicense ait:openWeights ) ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:message "The licence of an AI model must state whether the weights are open (one xsd:boolean value of ait:openWeights)." ;
+    ] , [
+        sh:path ait:derivedFrom ;
+        sh:class ait:AIModel ;
+        sh:message "An AI model can only be derived from an ait:AIModel." ;
     ] , [
         sh:path ait:contextWindow ;
         sh:maxCount 1 ;
@@ -92,7 +115,7 @@ aish:AIModelShape
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Model {$this} (released {?date}) is derived from {?parent}, which was released later ({?parentDate})." ;
+        sh:message "Model {$this} (released {?date}) is derived from {?parent}, which was not released earlier ({?parentDate})." ;
         sh:prefixes aish: ;
         sh:select """
             SELECT $this ?parent ?date ?parentDate
@@ -100,19 +123,26 @@ aish:AIModelShape
                 $this ait:derivedFrom ?parent ;
                       ait:releaseDate ?date .
                 ?parent ait:releaseDate ?parentDate .
-                FILTER (?date < ?parentDate)
+                FILTER (?date <= ?parentDate)
             }
         """ ;
     ] .
 
 #################################################################
-# S3  Every pricing plan has exactly one non-negative decimal price
-#     in one of the supported currencies, and states its source.
+# S3  Every pricing plan has exactly one name, exactly one non-negative
+#     decimal price in one of the currencies used in the catalogue (a
+#     deliberate whitelist, not a check of ISO 4217), states its source, and
+#     includes only models of the tools that offer it (SPARQL).
 #################################################################
 aish:PricingPlanShape
     a sh:NodeShape ;
     sh:targetClass ait:PricingPlan ;
     sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "A pricing plan must have exactly one name (rdfs:label of type xsd:string)." ;
+    ] , [
         sh:path ait:monthlyPrice ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:decimal ;
@@ -122,17 +152,37 @@ aish:PricingPlanShape
         sh:path ait:currency ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:in ( "USD" "EUR" ) ;
-        sh:message "The currency must be one of the supported ISO 4217 codes: USD, EUR." ;
+        sh:message "The currency must be one of the currencies used in the catalogue: USD, EUR." ;
     ] , [
         sh:path dcterms:source ;
         sh:minCount 1 ;
         sh:nodeKind sh:IRI ;
         sh:message "A pricing plan must state at least one source (dcterms:source) as an IRI." ;
+    ] , [
+        sh:path ait:includesModel ;
+        sh:class ait:AIModel ;
+        sh:message "A pricing plan can only include an ait:AIModel." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Plan {$this} includes model {?model}, which no tool offering the plan is powered by." ;
+        sh:prefixes aish: ;
+        sh:select """
+            SELECT $this ?model
+            WHERE {
+                $this ait:includesModel ?model .
+                FILTER NOT EXISTS {
+                    ?tool ait:hasPricingPlan $this ;
+                          ait:poweredBy ?model .
+                }
+            }
+        """ ;
     ] .
 
 #################################################################
-# S4  Every benchmark result links exactly one model and one benchmark
-#     and has exactly one score between 0 and 100, and states its source.
+# S4  Every benchmark result links exactly one model and one named
+#     benchmark, has exactly one score between 0 and 100, states its source,
+#     and is the only result of its model on that benchmark (SPARQL).
 #################################################################
 aish:BenchmarkResultShape
     a sh:NodeShape ;
@@ -148,6 +198,11 @@ aish:BenchmarkResultShape
         sh:class ait:Benchmark ;
         sh:message "A benchmark result must refer to exactly one benchmark." ;
     ] , [
+        sh:path ( ait:onBenchmark rdfs:label ) ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "The benchmark of a result must have exactly one name (rdfs:label)." ;
+    ] , [
         sh:path ait:score ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:decimal ;
@@ -158,4 +213,20 @@ aish:BenchmarkResultShape
         sh:minCount 1 ;
         sh:nodeKind sh:IRI ;
         sh:message "A benchmark result must state at least one source (dcterms:source) as an IRI." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Model {?model} has more than one result on benchmark {?benchmark} (also {?other})." ;
+        sh:prefixes aish: ;
+        sh:select """
+            SELECT $this ?other ?model ?benchmark
+            WHERE {
+                $this ait:evaluatedModel ?model ;
+                      ait:onBenchmark ?benchmark .
+                ?other a ait:BenchmarkResult ;
+                       ait:evaluatedModel ?model ;
+                       ait:onBenchmark ?benchmark .
+                FILTER ($this != ?other)
+            }
+        """ ;
     ] .

@@ -70,7 +70,7 @@ Its typical users are:
   other.
 
 The knowledge graph is a snapshot of the market as of 1 December 2026, compiled from official
-sources; every fact in it states its source (Section 3.2).
+sources; every fact in it states its source (Section 3.1).
 
 ## Competency questions
 
@@ -78,7 +78,7 @@ The knowledge graph must be able to answer the competency questions (CQ) listed 
 {{REF:tab:cq}}. CQ1–CQ3 are typical selection questions, CQ4–CQ7 serve market analysis.
 Five of the questions have an analytical character and need non-trivial SPARQL, so they also
 fulfil the requirement of the assignment for complex and analytical queries: CQ2 combines two
-aggregating sub-queries (`MAX`, `MIN`) with `OPTIONAL`, CQ4 and CQ5 aggregate with `COUNT`, `AVG`,
+aggregating sub-queries (`MAX`, `MIN`) with `OPTIONAL` and `GROUP_CONCAT`, CQ4 and CQ5 aggregate with `COUNT`, `AVG`,
 `MIN`, `MAX` and `GROUP BY`, CQ6 compares the providers of tools and models (`COUNT`,
 `GROUP_CONCAT`, `FILTER`) and CQ7 follows a transitive relation and computes date differences
 with the string functions `STR` and `REPLACE`.
@@ -88,8 +88,8 @@ with the string functions `STR` and `REPLACE`.
 | ID | Competency question |
 |---|---|
 | CQ1 | Which AI tools support code generation and can be used inside Visual Studio Code, who provides them and what does the cheapest paid plan cost? |
-| CQ2 | For every coding tool, which of its models scores best on the Artificial Analysis Intelligence Index, and what does the cheapest paid plan of the tool cost? |
-| CQ3 | Which AI tools can be used for free and run on at least one model with open weights? |
+| CQ2 | For every coding tool, which of its models scores best on the Artificial Analysis Intelligence Index, and what is the cheapest plan of the tool that includes this model? |
+| CQ3 | Which AI tools can be used for free with at least one model with open weights? |
 | CQ4 | How do models with open weights compare with closed models on the benchmark? |
 | CQ5 | What is the average, minimum and maximum monthly price of paid plans per provider? |
 | CQ6 | Which AI tools are powered by models of a different provider than the one offering the tool? |
@@ -115,6 +115,8 @@ least one question:
 - **PricingPlan** – a separate entity rather than a price attribute of a tool, because a tool has
   several plans and one plan can cover several tools; for example the *Claude Pro* subscription
   covers both Claude and Claude Code, and *ChatGPT Plus* covers ChatGPT and Codex (CQ1–CQ3, CQ5).
+  A plan also states which models it includes (`ait:includesModel`), because the cheapest plan of
+  a tool often does not include its best model (CQ2, CQ3).
 - **License** – a separate entity rather than a flag on a model, because many models share the
   same licence; whether the weights are open is stated once per licence (CQ3, CQ4).
 - **Benchmark** and **BenchmarkResult** – a score is a property of the *pair* (model, benchmark),
@@ -125,7 +127,7 @@ least one question:
 
 The ontology namespace is `https://otavlna.github.io/4iz444-ai-tools-kg/ontology#` (prefix `ait:`);
 instance data use `https://otavlna.github.io/4iz444-ai-tools-kg/data/` (prefix `aid:`). The nine
-classes are listed in {{REF:tab:classes}}, the ten object properties in {{REF:tab:objprops}} and
+classes are listed in {{REF:tab:classes}}, the eleven object properties in {{REF:tab:objprops}} and
 the six datatype properties in {{REF:tab:dataprops}}.
 
 {{TABLE:tab:classes|Classes of the ontology}}
@@ -151,6 +153,7 @@ the six datatype properties in {{REF:tab:dataprops}}.
 | `ait:supportsTask` | AITool → Task | | Task the tool can be used for. |
 | `ait:integratesWith` | AITool → Integration | | Platform in which the tool is available. |
 | `ait:hasPricingPlan` | AITool → PricingPlan | | Plan under which the tool is offered. |
+| `ait:includesModel` | PricingPlan → AIModel | | Model usable within the subscription without paying extra per use. |
 | `ait:developedBy` | AIModel → Provider | functional; ⊑ `schema:creator` | Organisation that trained the model. |
 | `ait:hasLicense` | AIModel → License | functional; ⊑ `dcterms:license` | Licence of the model. |
 | `ait:derivedFrom` | AIModel → AIModel | transitive | Successor or derivative of an earlier model. |
@@ -166,7 +169,7 @@ the six datatype properties in {{REF:tab:dataprops}}.
 | `ait:openWeights` | License → `xsd:boolean` | functional | Whether the licence allows downloading the weights. |
 | `ait:monthlyPrice` | PricingPlan → `xsd:decimal` | functional | Price per user per month; 0 means free. |
 | `ait:currency` | PricingPlan → `xsd:string` | functional | ISO 4217 currency code. |
-| `ait:score` | BenchmarkResult → `xsd:decimal` | functional | Score in percent (0–100). |
+| `ait:score` | BenchmarkResult → `xsd:decimal` | functional | Score in index points on a scale of 0–100 (not necessarily a percentage). |
 
 Names of all entities are given by `rdfs:label` and the provenance of every fact by
 `dcterms:source`. Every class and property of the ontology has an
@@ -174,7 +177,7 @@ Names of all entities are given by `rdfs:label` and the provenance of every fact
 
 ## Axioms and constraints
 
-Besides domain and range restrictions for all 16 properties, the ontology (W3C OWL Working Group,
+Besides domain and range restrictions for all 17 properties, the ontology (W3C OWL Working Group,
 2012) contains the following axioms:
 
 - **class hierarchy** – alignment of the classes to external superclasses (schema.org,
@@ -260,7 +263,11 @@ of the market: chat assistants (ChatGPT, Claude, Gemini, Vibe – formerly Le Ch
 (OpenAI Codex, Claude Code, GitHub Copilot, Cursor – now Grok Build), an AI search engine
 (Perplexity), an image generator (Midjourney) and a tool for running open models (Ollama). The
 models linked to a tool are its main current models, not every model it offers. Prices are list
-prices with monthly billing per user, including team plans.
+prices with monthly billing per user, including team plans. A plan is linked to a model with
+`ait:includesModel` only if the vendor's page states that subscribers can use the model within the
+subscription without paying extra per use (usage limits may apply); where the page was ambiguous –
+for example automatic model selection in GitHub Copilot Free or Gemini 4 Argon, which current
+Google pages no longer list – the link was left out.
 
 ## Benchmark
 
@@ -281,7 +288,8 @@ is unusable.
 All facts refer to a single date, because prices, model line-ups and benchmark results change
 every few weeks, and a graph mixing facts valid at different dates would produce misleading
 comparisons. The market changed considerably in the year before the snapshot: Cursor was acquired
-by SpaceX and is being rebranded as Grok Build, Le Chat was renamed Vibe, and Google is retiring
+by SpaceX and rebranded as Grok Build, whose new customers subscribe to The X Subscription (the
+former Cursor plans are kept only for existing customers), Le Chat was renamed Vibe, and Google is retiring
 Gemini Code Assist – this tool and DeepSeek Chat, whose underlying model no official page names,
 are therefore not included. Updating the graph is straightforward: a new model is described by
 about seven triples (see the example in {{REF:lst:example}}), and the SHACL shapes check that the
@@ -373,28 +381,33 @@ the IDE.
 The query ({{REF:lst:cq02}}) has two aggregating sub-queries. The first finds, for every tool that
 supports code generation, the best Intelligence Index score among its models (`MAX`); the outer
 query joins it back to the results to find which model reaches the score. The second, inside
-`OPTIONAL`, finds the cheapest paid plan (`MIN`); it is empty for tools that are available only
-for free.
+`OPTIONAL`, finds the lowest price among the plans of the tool that include this model
+(`ait:includesModel`, `MIN`), and the plans with this price are joined back and listed with
+`GROUP_CONCAT`. The values stay empty when no plan of the tool includes the model.
 
 {{QUERY:cq02}}
 
 {{RESULT:cq02}}
 
 GitHub Copilot, Claude, Claude Code and Cursor all offer Claude Fable 5.2, the best-scoring model
-in the graph ({{REF:tab:cq02}}), and GitHub Copilot has the lowest entry price (10 USD). The
-comparison has an important limitation: the graph does not model which models are available in
-which plan, and the cheapest plans often do not include the best model or limit its use – for
-example, GitHub Copilot gives access to all models only from the Pro+ plan (39 USD), and Gemini 4
-Neon requires Google AI Pro (19.99 USD) rather than the cheapest paid plan Google AI Plus. The
-query therefore answers "what is the lowest price at which the tool can be paid for", and the
-user has to check the plan of the chosen model. ChatGPT uses GPT-6 Sol by default, which scores
-clearly lower than the newest GPT-6.2 models in Codex; Ollama and Vibe run open-weights models,
-which are far behind on this index (see CQ4).
+in the graph ({{REF:tab:cq02}}; the fifth tool with this model, Perplexity, is not a coding tool),
+but the price at which a user actually gets it differs widely. GitHub Copilot includes it from the
+Business plan (19 USD per seat; for individuals from Pro+ at 39 USD), Claude and Claude Code only
+from Claude Max (100 USD), because Pro and the standard Team seat bill Fable models separately with
+usage credits, and Cursor in no plan at all: since the move to The X Subscription, third-party
+models such as Claude are billed at API prices on every plan, so its entry price of 8 USD buys only
+Grok Build's own models, which are not part of the graph. The cheapest way to the best model
+therefore leads through GitHub Copilot, and the second best, GPT-6.2 Astra, is already included in
+ChatGPT Plus (20 USD) for Codex. Gemini 4 Neon requires Google AI Pro (19.99 USD) rather than the
+cheapest paid plan Google AI Plus. Without the link between plans and models the query could only
+return the cheapest plan of each tool, which would suggest Claude Fable 5.2 for 8 USD in Cursor.
+ChatGPT uses GPT-6 Sol by default, which scores clearly lower than the newest GPT-6.2 models in
+Codex; Ollama and Vibe run open-weights models, which are far behind on this index (see CQ4).
 
 ## CQ3: Free tools running on open-weights models
 
-The query ({{REF:lst:cq03}}) joins tools, pricing plans with a price of 0 and models whose licence
-has `ait:openWeights true`; the property path `ait:hasLicense/ait:openWeights` reaches the flag in
+The query ({{REF:lst:cq03}}) joins tools, pricing plans with a price of 0, the models these
+plans include and whose licence has `ait:openWeights true`; the property path `ait:hasLicense/ait:openWeights` reaches the flag in
 one step. The inner sub-query removes duplicates and sorts the models, so that `GROUP_CONCAT`
 lists them alphabetically.
 
@@ -403,10 +416,11 @@ lists them alphabetically.
 {{RESULT:cq03}}
 
 Two tools can be used free of charge with open-weights models ({{REF:tab:cq03}}). Ollama runs
-open models of three different providers – gpt-oss-120b, which shows that even OpenAI publishes
-open weights, Mistral Medium 3.5 and DeepSeek-V4.1-Flash (the last one only through Ollama's
-cloud). Vibe, the assistant of Mistral AI, now runs only on models whose weights Mistral
-publishes, Mistral Medium 3.5 and Mistral Large 4.
+gpt-oss-120b, which shows that even OpenAI publishes open weights, and Mistral Medium 3.5 locally
+for free; its third open model, DeepSeek-V4.1-Flash, is offered only in Ollama's cloud and is
+therefore included only in the paid plans. Vibe, the assistant of Mistral AI, runs only on models
+whose weights Mistral publishes, but its free plan includes only Mistral Medium 3.5; the default
+model Mistral Large 4 is confirmed only for Vibe Pro.
 
 ## CQ4: Open-weights versus closed models
 
@@ -439,8 +453,9 @@ average to two decimal places.
 
 The averages in {{REF:tab:cq05}} are dominated by premium tiers: OpenAI has the highest average
 (169 USD) because of its three Pro tiers of up to 500 USD, and Perplexity, Anthropic and Anysphere
-(Cursor) each have a tier for 200 USD. The entry-level paid tier costs almost universally 20 USD;
-cheaper entry points are offered only by Google (Google AI Plus, 4.99 USD), GitHub and Midjourney
+(Cursor) each have a tier for 200 USD. The most common entry-level paid tier costs 20 USD (four of nine
+providers: OpenAI, Perplexity, Anthropic and Ollama); the other five offer a cheaper entry point –
+Google (Google AI Plus, 4.99 USD), Anysphere (X Subscription Plus, 8 USD), GitHub and Midjourney
 (10 USD) and Mistral (14.99 USD). Prices in different currencies would never be averaged together,
 because the currency is part of the grouping.
 
@@ -465,7 +480,9 @@ depends on three providers that publish open weights.
 The transitive relation `ait:derivedFrom` is followed with the property path `ait:derivedFrom+`
 ({{REF:lst:cq07}}). The difference of two `xsd:date` values is an `xsd:duration` (for example
 `P130D`), from which the number of days is extracted with the string functions `STR` and `REPLACE`
-and cast to an integer.
+and cast to an integer. Subtracting two `xsd:date` values is not part of the SPARQL 1.1
+operator table (which defines subtraction only for numbers); it is an extension supported by
+RDFLib and Apache Jena that follows the XPath function `op:subtract-dates`.
 
 {{QUERY:cq07}}
 
@@ -480,15 +497,21 @@ GPT Sol line.
 # SHACL validation
 
 The shapes (Knublauch & Kontokostas, 2017) are stored in `shacl/shapes.ttl` and were validated
-with pySHACL. There are four node shapes S1–S4, one for each class that carries the data the
-queries depend on: tools, models, pricing plans and benchmark results. All four require the
-source of the data (`dcterms:source`), and shape S2 combines core constraints with a SPARQL-based
-constraint.
+with pySHACL. There are four node shapes S1–S4, targeting tools, models, pricing plans and
+benchmark results. The values of the other classes that the queries use – the names of providers
+and benchmarks and the openness of licences – are checked from these shapes through property
+paths (for example `( ait:hasLicense ait:openWeights )`), so that every value a competency question
+needs is covered while the number of shapes stays at four. All four require the source of the
+data (`dcterms:source`), and shapes S2, S3 and S4 combine core constraints with SPARQL-based constraints.
+The validation runs over the asserted data without inference (`inference="none"`); with OWL RL
+inference the range of `ait:poweredBy` would make a wrongly linked provider an `ait:AIModel` and
+the `sh:class` constraint could no longer detect the error.
 
 ## S1 AIToolShape
 
-Every tool has a name of type `xsd:string`, exactly one provider (`sh:minCount 1` and
-`sh:maxCount 1`, value of class `ait:Provider`), at least one model, task, integration and
+Every tool has exactly one name of type `xsd:string` (a second name would duplicate rows in the
+grouped results of CQ1 and CQ2), exactly one provider (`sh:minCount 1` and `sh:maxCount 1`,
+value of class `ait:Provider`) with exactly one name, at least one model, task, integration and
 pricing plan of the right class, and at least one source given as an IRI (`sh:nodeKind sh:IRI`)
 ({{REF:lst:AIToolShape}}). Without these values a tool would
 silently disappear from the results of the selection questions CQ1–CQ3.
@@ -497,10 +520,14 @@ silently disappear from the results of the selection questions CQ1–CQ3.
 
 ## S2 AIModelShape
 
-Every model has exactly one developer, exactly one release date of type `xsd:date` and exactly one
-licence, and at least one source. The context window is optional, because image generation models do not have one, but
+Every model has exactly one name, exactly one developer, exactly one release date of type
+`xsd:date` that is not later than the snapshot date (`sh:maxInclusive "2026-12-01"^^xsd:date`),
+exactly one licence that states whether the weights are open (the path
+`( ait:hasLicense ait:openWeights )`, on which CQ3 and CQ4 depend), and at least one source.
+Only another model can be its predecessor (`ait:derivedFrom` with `sh:class ait:AIModel`). The context window is optional, because image generation models do not have one, but
 when present it must be a single positive integer (`sh:minExclusive 0`). In addition, a model
-cannot have been released before a model it is derived from. This temporal rule compares values
+must be released strictly after every model it is derived from; the condition `?date <= ?parentDate`
+also rejects a model derived from itself and a cycle of models with the same release date. This temporal rule compares values
 of two different nodes and cannot be expressed with core SHACL constraints, so a
 `sh:SPARQLConstraint` is used; every row returned by its `SELECT` query is reported as a violation
 ({{REF:lst:AIModelShape}}).
@@ -509,17 +536,22 @@ of two different nodes and cannot be expressed with core SHACL constraints, so a
 
 ## S3 PricingPlanShape
 
-Every plan has exactly one non-negative decimal price, and the currency must be one of the
-supported codes, expressed with `sh:in ("USD" "EUR")`; the source of the price is required
+Every plan has exactly one name and exactly one non-negative decimal price, and the currency must
+be one of the currencies used in the catalogue, expressed with `sh:in ("USD" "EUR")`. This is a
+deliberate whitelist rather than a check of the ISO 4217 format: a new currency is a valid code,
+but it must be reviewed before it is added, because CQ5 groups prices by currency. The source of
+the price is required, and a SPARQL-based constraint checks that a plan includes only models of
+the tools that offer it, so that CQ2 cannot report a model for a plan of another tool
 ({{REF:lst:PricingPlanShape}}).
 
 {{SHAPE:PricingPlanShape}}
 
 ## S4 BenchmarkResultShape
 
-Every result refers to exactly one model and one benchmark and has exactly one decimal score in
-the interval [0, 100], expressed with `sh:minInclusive` and `sh:maxInclusive`, and states its
-source ({{REF:lst:BenchmarkResultShape}}).
+Every result refers to exactly one model and one named benchmark and has exactly one decimal score
+in the interval [0, 100], expressed with `sh:minInclusive` and `sh:maxInclusive`, and states its
+source. A SPARQL-based constraint ensures that a model has at most one result on each benchmark;
+otherwise a duplicate would distort the averages in CQ4 ({{REF:lst:BenchmarkResultShape}}).
 
 {{SHAPE:BenchmarkResultShape}}
 
@@ -532,9 +564,11 @@ To test the shapes, the knowledge graph was validated together with the file
 `data/ai-tools-data-invalid.ttl`. It contains five broken resources: a tool without a provider,
 task, integration, pricing plan and source that is "powered by" a provider instead of a model, a
 model with a string release date, a negative context window, no licence and no source, a model
-released before the model it is derived from, a plan with a negative price in an unsupported
-currency (CZK) whose source is a string instead of an IRI, and a benchmark result with a score of
-112.5 and no benchmark. The violations found are listed in
+released before the model it is derived from, a model released after the snapshot date, derived from itself and with a licence that does not
+state whether the weights are open, a plan with two names, a model although no tool offers the plan, and a negative price in a currency outside
+the whitelist (CZK) whose source is a string instead of an IRI, a benchmark result with a score of
+112.5 and no benchmark, and a second result of Claude Fable 5.2 on the same benchmark (the
+uniqueness constraint reports both results of the pair). The violations found are listed in
 {{REF:tab:shacl}}.
 
 {{TABLE:tab:shacl|SHACL violations found in the intentionally invalid data}}
@@ -542,35 +576,36 @@ currency (CZK) whose source is a string instead of an IRI, and a benchmark resul
 {{SHACL_INVALID}}
 
 Every intentionally introduced error was detected by the expected shape and constraint component,
-and the valid data conform to all shapes. This shows that the shapes are neither too weak nor too
-strict for the real data.
+and the valid data conform to all shapes. This shows that the tested constraints work and that the
+shapes do not reject the real data; it does not prove that the shapes catch every possible error.
+Some constraints are not exercised by the invalid data – for example the maximum counts of the
+provider, the developer and the model of a result, or the datatypes of the price and the score.
 
 # Conclusion {-}
 
 The goal of the work – to design and build a knowledge graph of AI tools that answers practical
 selection and market-analysis questions – was achieved. We designed an ontology with 9 classes,
-16 properties and OWL axioms, populated it with a knowledge graph of about 730 triples describing
+17 properties and OWL axioms, populated it with a knowledge graph of about 870 triples describing
 the market as of 1 December 2026, in which every fact states its source, answered seven
 competency questions in SPARQL and validated the data with four SHACL shapes.
 
 The most valuable modelling decisions were the separation of tools from models and the modelling
 of benchmark results and pricing plans as separate nodes. Together they answer the question a user
 actually asks when choosing a tool – what it costs and how good the model behind it is (CQ2). The
-queries showed, for example, that the best-scoring model is available in four different tools,
+queries showed, for example, that the best-scoring model is available in five different tools,
 that third-party tools such as GitHub Copilot and Perplexity rely on the models of the same three
 providers, and that open-weights models are far behind the closed frontier models on the current
 independent benchmark.
 
 **Limitations.** The graph is a snapshot and will age quickly; it links each tool only to its main
-models and does not model which models are available in which plan or the usage limits of the
-plans; the benchmark scores use the best available reasoning setting of each model; and a few
+models and does not model the usage limits of the plans or models billed per use; the benchmark scores use the best available reasoning setting of each model; and a few
 prices (Perplexity Pro, Midjourney) come from secondary sources, because the official pages could
 not be opened automatically.
 
 **Future work.** A natural next step would be to populate the graph automatically from
 structured sources (vendor pricing pages, Artificial Analysis, Hugging Face model cards and
-Wikidata) using YARRRML or RML mappings, to track prices and scores over time, and to model the
-models available in each plan.
+Wikidata) using YARRRML or RML mappings, to track prices and scores over time, and to model the usage
+limits of the plans.
 
 # References {-}
 

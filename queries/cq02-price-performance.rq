@@ -1,11 +1,12 @@
 # CQ2: For every coding tool, which of its models scores best on the Artificial Analysis
-#      Intelligence Index, and what does the cheapest paid plan of the tool cost?
+#      Intelligence Index, and what is the cheapest plan of the tool that includes this model?
 PREFIX ait:  <https://otavlna.github.io/4iz444-ai-tools-kg/ontology#>
 PREFIX aid:  <https://otavlna.github.io/4iz444-ai-tools-kg/data/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
 
-SELECT ?tool ?bestModel ?intelligenceIndex ?cheapestPaidPlan
+SELECT ?tool ?bestModel ?intelligenceIndex
+       (GROUP_CONCAT(?planName; separator=", ") AS ?cheapestPlanWithModel) ?price
 WHERE {
   {
     SELECT ?t (MAX(?s) AS ?intelligenceIndex)
@@ -25,12 +26,20 @@ WHERE {
       ait:score ?intelligenceIndex .
   ?bm rdfs:label ?bestModel .
   OPTIONAL {
-    SELECT ?t (MIN(?p) AS ?cheapestPaidPlan)
-    WHERE {
-      ?t ait:hasPricingPlan/ait:monthlyPrice ?p .
-      FILTER (?p > 0)
+    {
+      SELECT ?t ?bm (MIN(?p) AS ?price)
+      WHERE {
+        ?t ait:hasPricingPlan ?pl .
+        ?pl ait:includesModel ?bm ;
+            ait:monthlyPrice ?p .
+      }
+      GROUP BY ?t ?bm
     }
-    GROUP BY ?t
+    ?t ait:hasPricingPlan ?plan .
+    ?plan ait:includesModel ?bm ;
+          ait:monthlyPrice ?price ;
+          rdfs:label ?planName .
   }
 }
-ORDER BY DESC(?intelligenceIndex) ?cheapestPaidPlan ?tool
+GROUP BY ?tool ?bestModel ?intelligenceIndex ?price
+ORDER BY DESC(?intelligenceIndex) DESC(BOUND(?price)) ?price ?tool

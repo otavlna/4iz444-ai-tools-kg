@@ -153,6 +153,13 @@ ait:hasPricingPlan
     rdfs:label "has pricing plan"@en ;
     rdfs:comment "A pricing plan under which the AI tool is available."@en .
 
+ait:includesModel
+    a owl:ObjectProperty ;
+    rdfs:domain ait:PricingPlan ;
+    rdfs:range ait:AIModel ;
+    rdfs:label "includes model"@en ;
+    rdfs:comment "An AI model that subscribers of the pricing plan can use within the subscription, without paying extra per use (usage limits may apply). Models billed separately, e.g. at API prices, are not included."@en .
+
 ait:derivedFrom
     a owl:ObjectProperty , owl:TransitiveProperty ;
     rdfs:domain ait:AIModel ;
@@ -233,4 +240,4 @@ ait:score
     rdfs:domain ait:BenchmarkResult ;
     rdfs:range xsd:decimal ;
     rdfs:label "score"@en ;
-    rdfs:comment "Numeric result of the evaluation in percent (0-100), e.g. the share of solved tasks."@en .
+    rdfs:comment "Numeric result of the evaluation in index points on a scale of 0-100 (e.g. the Artificial Analysis Intelligence Index); not necessarily a percentage."@en .

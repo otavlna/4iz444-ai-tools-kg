@@ -30,11 +30,13 @@ aid:BadModel_TimeTravel a ait:AIModel ;
     ait:derivedFrom aid:ClaudeOpus55 ;
     dcterms:source <https://example.org/time-travel> .
 
-# S3: negative price in an unsupported currency, source given as a string instead of an IRI
+# S3: two names, includes a model although no tool offers the plan, negative price in a currency outside the whitelist, source given as a
+#     string instead of an IRI
 aid:BadPlan a ait:PricingPlan ;
-    rdfs:label "Broken plan" ;
+    rdfs:label "Broken plan" , "Rozbitý plán" ;
     ait:monthlyPrice -10.00 ;
     ait:currency "CZK" ;
+    ait:includesModel aid:ClaudeFable52 ;
     dcterms:source "a price list" .
 
 # S4: score above 100 and no benchmark
@@ -42,3 +44,23 @@ aid:BadResult a ait:BenchmarkResult ;
     ait:evaluatedModel aid:GPT62Sol ;
     ait:score 112.5 ;
     dcterms:source <https://example.org/result> .
+
+# S2: released after the snapshot date, licence without ait:openWeights, and derived from
+#     itself (caught by the SPARQL constraint, which also rejects equal release dates)
+aid:BadLicense a ait:License ;
+    rdfs:label "Licence that does not say whether the weights are open" .
+
+aid:BadModel_Future a ait:AIModel ;
+    rdfs:label "Model from the future" ;
+    ait:developedBy aid:Anthropic ;
+    ait:releaseDate "2027-03-01"^^xsd:date ;
+    ait:hasLicense aid:BadLicense ;
+    ait:derivedFrom aid:BadModel_Future ;
+    dcterms:source <https://example.org/future> .
+
+# S4 (SPARQL constraint): a second result of the same model on the same benchmark
+aid:BadResult_Duplicate a ait:BenchmarkResult ;
+    ait:evaluatedModel aid:ClaudeFable52 ;
+    ait:onBenchmark aid:AAIntelligenceIndex ;
+    ait:score 70.0 ;
+    dcterms:source <https://example.org/duplicate> .
